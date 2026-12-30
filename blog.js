@@ -1,12 +1,7 @@
+/* 全部文章列表，支持分页 */
 (function () {
-  var root = document.documentElement;
-  var themeToggle = document.getElementById('theme-toggle');
-  var themeIcon = themeToggle ? themeToggle.querySelector('.theme-icon') : null;
-  var menuToggle = document.getElementById('menu-toggle');
-  var nav = document.getElementById('site-nav');
   var postListEl = document.getElementById('full-post-list');
   var paginationEl = document.getElementById('pagination');
-  var themeStorageKey = 'ruka-theme';
   var pageSize = 6;
 
   function detectLang() {
@@ -25,26 +20,6 @@
       .replaceAll("'", '&#039;');
   }
 
-  function applyTheme(theme) {
-    root.setAttribute('data-theme', theme);
-    if (themeIcon) themeIcon.textContent = theme === 'dark' ? '🌙' : '☀️';
-    if (themeToggle) themeToggle.setAttribute('aria-label', theme === 'dark' ? (isEn ? 'Switch to light mode' : '切换到浅色模式') : (isEn ? 'Switch to dark mode' : '切换到深色模式'));
-  }
-
-  function getPreferredTheme() {
-    var saved = localStorage.getItem(themeStorageKey);
-    if (saved === 'light' || saved === 'dark') return saved;
-    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  }
-
-  function closeNav() {
-    if (!nav || !menuToggle) return;
-    nav.classList.remove('nav-open');
-    menuToggle.setAttribute('aria-expanded', 'false');
-    menuToggle.textContent = '☰';
-    menuToggle.setAttribute('aria-label', isEn ? 'Open menu' : '打开导航');
-  }
-
   function parseFrontMatter(mdText) {
     var match = mdText.match(/^---\n([\s\S]*?)\n---\n?/);
     if (!match) return { meta: {}, content: mdText };
@@ -55,11 +30,6 @@
       meta[line.slice(0, idx).trim()] = line.slice(idx + 1).trim();
     });
     return { meta: meta, content: mdText.slice(match[0].length) };
-  }
-
-  function normalizeTags(tagStr) {
-    if (!tagStr) return [];
-    return tagStr.split(',').map(function (t) { return t.trim(); }).filter(Boolean);
   }
 
   function toSortableDate(dateText) {
@@ -81,27 +51,25 @@
   }
 
   function postUrl(filePath) {
-    return (isEn ? '/en/post.html' : 'post.html') + '?file=' + encodeURIComponent(filePath);
+    return (isEn ? '/en/post.html' : '/post.html') + '?file=' + encodeURIComponent(filePath);
   }
 
   function renderPosts(posts) {
     if (!postListEl) return;
     postListEl.innerHTML = posts.map(function (post) {
-      var title = escapeHtml(post.title || (isEn ? 'Untitled Post' : '未命名文章'));
-      var summary = escapeHtml(post.summary || (isEn ? 'No summary' : '暂无摘要'));
-      var date = escapeHtml(post.date || (isEn ? 'Unknown date' : '未知日期'));
-      var readingTime = escapeHtml(post.readingTime || '');
-      var href = escapeHtml(post.href || '#');
-      var tags = (post.tags || []).map(function (tag) { return '<span>#' + escapeHtml(tag) + '</span>'; }).join('');
+      var meta = [post.date, post.readingTime].filter(Boolean).map(escapeHtml).join(' · ');
       return [
-        '<article class="post-card">',
-        '  <p class="meta">' + date + (readingTime ? ' · ' + readingTime : '') + '</p>',
-        '  <h3><a class="post-link" href="' + href + '">' + title + '</a></h3>',
-        '  <p>' + summary + '</p>',
-        '  <div class="tags">' + tags + '</div>',
-        '</article>'
+        '<a class="entry" href="' + escapeHtml(post.href) + '">',
+        '  <p class="meta">' + meta + '</p>',
+        '  <div class="text">',
+        '    <h2>' + escapeHtml(post.title || (isEn ? 'Untitled post' : '未命名文章')) + '</h2>',
+        post.summary ? '    <p class="lead">' + escapeHtml(post.summary) + '</p>' : '',
+        '  </div>',
+        '  <span class="go" aria-hidden="true"></span>',
+        '</a>'
       ].join('');
     }).join('');
+    window.breakWords(postListEl, 'h2, .lead');
   }
 
   function renderPagination(totalPages, currentPage, onPageChange) {
@@ -115,11 +83,11 @@
     var nextText = isEn ? 'Next' : '下一页';
 
     var parts = [];
-    parts.push('<button class="page-btn" ' + (currentPage === 1 ? 'disabled' : '') + ' data-page="' + (currentPage - 1) + '">' + prevText + '</button>');
+    parts.push('<button ' + (currentPage === 1 ? 'disabled' : '') + ' data-page="' + (currentPage - 1) + '">' + prevText + '</button>');
     for (var p = 1; p <= totalPages; p++) {
-      parts.push('<button class="page-btn ' + (p === currentPage ? 'active' : '') + '" data-page="' + p + '">' + p + '</button>');
+      parts.push('<button class="' + (p === currentPage ? 'active' : '') + '" data-page="' + p + '">' + p + '</button>');
     }
-    parts.push('<button class="page-btn" ' + (currentPage === totalPages ? 'disabled' : '') + ' data-page="' + (currentPage + 1) + '">' + nextText + '</button>');
+    parts.push('<button ' + (currentPage === totalPages ? 'disabled' : '') + ' data-page="' + (currentPage + 1) + '">' + nextText + '</button>');
 
     paginationEl.innerHTML = parts.join('');
     paginationEl.querySelectorAll('button[data-page]').forEach(function (btn) {
@@ -149,7 +117,6 @@
           date: parsed.meta.date,
           readingTime: parsed.meta.readingTime,
           summary: parsed.meta.summary,
-          tags: normalizeTags(parsed.meta.tags),
           href: postUrl((filePath.startsWith('/') ? filePath : '/' + filePath))
         };
       }));
@@ -169,44 +136,10 @@
 
       goToPage(getPageFromQuery());
     } catch (error) {
-      postListEl.innerHTML = '<p class="post-loading">' + (isEn ? 'Failed to load posts. Check language manifests and markdown paths.' : '文章加载失败，请检查语言 manifest 与 Markdown 文件路径。') + '</p>';
+      postListEl.innerHTML = '<p class="note">' + (isEn ? 'Failed to load posts. Check language manifests and markdown paths.' : '文章加载失败，请检查语言 manifest 与 Markdown 文件路径。') + '</p>';
       if (paginationEl) paginationEl.innerHTML = '';
       console.error(error);
     }
-  }
-
-  var currentTheme = getPreferredTheme();
-  applyTheme(currentTheme);
-
-  if (themeToggle) {
-    themeToggle.addEventListener('click', function () {
-      currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
-      localStorage.setItem(themeStorageKey, currentTheme);
-      applyTheme(currentTheme);
-    });
-  }
-
-  if (menuToggle && nav) {
-    menuToggle.addEventListener('click', function () {
-      var isOpen = nav.classList.toggle('nav-open');
-      menuToggle.setAttribute('aria-expanded', String(isOpen));
-      menuToggle.textContent = isOpen ? '✕' : '☰';
-      menuToggle.setAttribute('aria-label', isOpen ? (isEn ? 'Close menu' : '关闭导航') : (isEn ? 'Open menu' : '打开导航'));
-    });
-
-    nav.querySelectorAll('a').forEach(function (link) {
-      link.addEventListener('click', function () { closeNav(); });
-    });
-
-    document.addEventListener('click', function (event) {
-      var clickedInsideMenu = nav.contains(event.target);
-      var clickedToggle = menuToggle.contains(event.target);
-      if (!clickedInsideMenu && !clickedToggle) closeNav();
-    });
-
-    window.addEventListener('resize', function () {
-      if (window.innerWidth > 760) closeNav();
-    });
   }
 
   loadAndRenderAllPosts();

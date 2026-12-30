@@ -2,12 +2,12 @@
 
 ## 博客更新流程（Acow337.github.io）
 
-本仓库当前是简洁静态博客，首页“最新文章”由 `posts/*.md` + `posts/manifest.json` 驱动。
+本仓库是静态个人主页：首屏是知识库网站的入口，下面是 Blog。Blog 由 `posts/<lang>/*.md` + `posts/manifest.<lang>.json` 驱动。
 
 ### 1) 写文章
 
-1. 在 `posts/` 新建 Markdown 文件，例如：
-   - `posts/2026-06-01-my-post.md`
+1. 在 `posts/zh/` 新建 Markdown 文件，例如：
+   - `posts/zh/2026-06-01-my-post.md`
 2. 文件使用 front matter：
 
 ```md
@@ -32,7 +32,7 @@ tags: TagA, TagB
 python3 scripts/generate_manifest.py
 ```
 
-脚本会自动扫描 `posts/*.md`，按 `date` 倒序生成 `posts/manifest.json`。
+脚本会自动扫描 `posts/<lang>/*.md`，按 `date` 倒序生成 `posts/manifest.<lang>.json`。
 
 > 注意：front matter 里建议填写标准日期（如 `2026-06-01`），否则会被排到最后。
 
@@ -47,7 +47,7 @@ python3 -m http.server 8080
 打开 `http://localhost:8080` 检查：
 - 首页文章是否正常加载
 - 深色模式是否可切换
-- 移动端菜单是否正常
+- 手机宽度下首屏和导航是否正常
 
 ### 4) 提交并推送（SSH）
 
@@ -75,7 +75,7 @@ git push origin gh-pages
 
 ### Q1: 首页提示“文章加载失败”
 - 先运行 `python3 scripts/generate_manifest.py`
-- 检查 `posts/manifest.json` 是否是合法 JSON
+- 检查 `posts/manifest.<lang>.json` 是否是合法 JSON
 - 检查路径与文件名是否一致（含大小写）
 
 ### Q2: push 失败（鉴权问题）
@@ -94,12 +94,12 @@ git remote set-url origin git@github.com:Acow337/Acow337.github.io.git
 
 ## 文章页能力
 
-- 全页面阅读布局（更宽阅读区）
+- 左侧目录标出正在读的小节，顶部的线随阅读进度变长
 - 公式渲染（KaTeX，支持 `$...$` 与 `$$...$$`）
 - 代码块高亮 + 语言标签 + 一键复制
 
 
-- “查看全部”会跳转到 `blog.html`，展示完整文章列表并支持分页。
+- `blog.html` 展示完整文章列表并支持分页。
 
 ### Q4: GitHub Actions 部署报错 `Missing environment`
 - 现象：Actions 里 `Deploy to GitHub Pages` 失败，提示：`HttpError: Missing environment`
@@ -116,9 +116,16 @@ environment:
   - `https://github.com/Acow337/Acow337.github.io/actions/workflows/deploy-pages.yml/badge.svg`
   - 标题应为 `Deploy Pages - passing`
 
+## 首页与设计约定
+
+- 首屏每个 `a.kb` 链接到一个知识库网站，画在 `scenes.js` 里。`kb.html` 列出全部知识库，和 `blog.html` 共用一套列表样式（`style.css` 的「列表页」一节）。新增或修改入口见 README「知识库入口」。
+- 整站只有一条主线：首屏的「一」依次穿过每个面板，在 Blog 绕成外循环，最后收成句号。新场景的进线高度要等于左邻居的出线高度。
+- 页面本身只用黑白，颜色只出现在知识库的画里。浅色、深色两套值都写在 `style.css` 开头。
+- 改了 css 或 js，要更新页面里的 `?v=` 版本号，命令见 README「改了样式或脚本之后」。
+
 ## 新文章发布前的内容优化标准（必做）
 
-每次新增文章（`posts/*.md`）后，发布前都必须按以下两类步骤优化：
+每次新增文章（`posts/<lang>/*.md`）后，发布前都必须按以下两类步骤优化：
 
 ### 1) 公式优化（Markdown 可解析）
 
@@ -156,7 +163,7 @@ python3 scripts/generate_manifest.py
 并确认 `posts/manifest.<lang>.json` 已更新。
 
 新增语言流程（例如 `ja`）：
-1. 增加 `ja/index.html`、`ja/blog.html`、`ja/post.html`
+1. 增加 `ja/index.html`、`ja/kb.html`、`ja/blog.html`、`ja/post.html`
 2. 增加 `posts/ja/*.md`
 3. 运行 manifest 生成脚本
 4. 本地预览并发布

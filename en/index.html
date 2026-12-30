@@ -3,102 +3,95 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ruka · Knowledge base and blog</title>
+    <meta name="description" content="ruka's knowledge base and blog: LLMs, computer systems, economics and laptops drawn as hands-on pictures, plus writing on harness engineering." />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="shortcut icon" href="/favicon.svg" />
-    <title>ruka · Personal Blog</title>
-    <meta name="description" content="ruka's personal blog on Harness Engineering, AI Agents, and AI engineering." />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
-    <link rel="stylesheet" href="/style.css" />
+    <link rel="alternate" type="application/rss+xml" title="ruka" href="/rss.xml" />
+    <script>(function(){var t;try{t=localStorage.getItem('ruka-theme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t})()</script>
+    <link rel="stylesheet" href="/style.css?v=20261230" />
   </head>
-  <body class="home-page">
-    <header class="site-header">
-      <div class="container nav-wrap">
-        <a class="logo" href="/en/">ruka's blog</a>
-
-        <div class="nav-right">
-          <button id="menu-toggle" class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">☰</button>
-
-          <nav id="site-nav" class="nav" aria-label="Main navigation">
-            <a href="#about">About</a>
-            <a href="/en/blog.html">Blog</a>
-            <a href="https://github.com/Acow337" target="_blank" rel="noopener">GitHub</a>
-            <a href="https://www.linkedin.com/in/yuzhou-jin-115396321/" target="_blank" rel="noopener">LinkedIn</a>
-            <a href="mailto:yzjin2001@qq.com">Email</a>
-            <a href="/index.html">中文</a>
-          </nav>
-
-          <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch theme">
-            <span class="theme-icon" aria-hidden="true">☀️</span>
-          </button>
-        </div>
-      </div>
+  <body>
+    <header class="top">
+      <a class="brand" href="/en/" aria-label="ruka, home"><svg viewBox="0 0 90 35" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="4.6"><path d="M4 33V12M4 23C4 16 8 13.6 15 13.6"/><path d="M22 12V22.6A8.4 8.4 0 0 0 38.8 22.6V12"/><path d="M47.5 1V33M63 12L49 23.5M53.5 20L64 33"/><circle cx="77" cy="22.5" r="8.3"/><path d="M85.7 12V33"/></g></svg></a>
+      <nav aria-label="Main navigation">
+        <a href="#kb">Learn</a>
+        <a href="#blog">Blog</a>
+        <a href="#about">About</a>
+      </nav>
+      <a class="lang" id="lang" href="/" lang="zh-CN">中文</a>
+      <button id="theme-toggle" type="button" aria-label="Switch theme"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M12 3.4a8.6 8.6 0 0 1 0 17.2z" fill="currentColor"/></svg></button>
     </header>
 
     <main>
-      <section class="hero container">
-        <h1>Hi, I'm ruka.</h1>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="#posts">Read Blog</a>
-          <a class="btn btn-ghost" href="#about">About me</a>
+      <h1 class="sr">从一画起: begin with one line</h1>
+
+      <!-- 知识库：每个入口是一个 a.kb，画在 scenes.js 里 -->
+      <section id="kb" class="strip" aria-label="Learn">
+        <div class="intro" data-art="word">
+          <div class="say">
+            <h2>Learn</h2>
+            <p>I’m ruka. When I learn something, I draw it until you can play with it. These sites are in Chinese.</p>
+          </div>
         </div>
+        <a class="kb kb-llm" data-art="llm" href="https://acow337.github.io/learn-llm/" hreflang="zh-CN">
+          <div class="cap">
+            <h3>Training an LLM from scratch</h3>
+            <p>From gibberish to poems: how a large language model gets trained.</p>
+            <span class="go" aria-hidden="true"></span>
+          </div>
+        </a>
+        <a class="kb kb-cs" data-art="cs" href="https://acow337.github.io/learn-cs/" hreflang="zh-CN">
+          <div class="cap">
+            <h3>The systems metro map</h3>
+            <p>Networks, backend, operating systems and design questions as metro lines.</p>
+            <span class="go" aria-hidden="true"></span>
+          </div>
+        </a>
+        <a class="kb kb-eco" data-art="economic" href="https://acow337.github.io/learn-economic/" hreflang="zh-CN">
+          <div class="cap">
+            <h3>The economy as a machine</h3>
+            <p>The economy is a machine, and money is the water inside it.</p>
+            <span class="go" aria-hidden="true"></span>
+          </div>
+        </a>
+        <a class="kb kb-pc" data-art="computer" href="https://acow337.github.io/learn-computer/" hreflang="zh-CN">
+          <div class="cap">
+            <h3>Inside a laptop</h3>
+            <p>Take a laptop apart, starting from a single voltage switch.</p>
+            <span class="go" aria-hidden="true"></span>
+          </div>
+        </a>
+        <a class="more" href="/en/kb.html">More<span class="sr"> learning sites</span><span class="go" aria-hidden="true"></span></a>
       </section>
 
-      <section id="about" class="container section about">
-        <h2>About</h2>
-        <p>I'm currently an R&D intern at ByteDance, working on Harness Engineering and learning AI engineering in practice.</p>
-        <div class="social-icons" aria-label="Social links">
-          <a href="https://github.com/Acow337" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
-            <i class="fa-brands fa-github"></i>
-          </a>
-          <a href="mailto:yzjin2001@qq.com" aria-label="Email" title="Email">
-            <i class="fa-regular fa-envelope"></i>
-          </a>
-          <a href="https://www.linkedin.com/in/yuzhou-jin-115396321/" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn">
-            <i class="fa-brands fa-linkedin"></i>
-          </a>
+      <section id="blog" class="blog">
+        <h2>Blog</h2>
+        <div class="posts">
+          <div id="post-list" aria-live="polite"></div>
+          <a class="more" href="/en/blog.html">More<span class="sr"> posts</span><span class="go" aria-hidden="true"></span></a>
         </div>
+        <div class="ring" data-art="loop"></div>
       </section>
-
-      <section id="posts" class="container section">
-        <div class="section-head">
-          <h2>Blog</h2>
-          <a href="/en/blog.html" class="text-link">View all</a>
-        </div>
-
-        <div id="post-list" class="post-list" aria-live="polite">
-          <p class="post-loading">Loading markdown posts...</p>
-        </div>
-      </section>
-
-      <section id="projects" class="container section">
-        <h2>Focus Areas</h2>
-        <ul class="focus-list">
-          <li>
-            <h3>Harness Engineering</h3>
-            <p>Testing infrastructure, evaluation pipelines, observability, and reliability engineering.</p>
-          </li>
-          <li>
-            <h3>Human-in-the-loop</h3>
-            <p>Human-AI workflow design, feedback loops, and continuous policy iteration.</p>
-          </li>
-          <li>
-            <h3>Large Language Model</h3>
-            <p>Fundamentals, training/inference mechanisms, and algorithm optimization.</p>
-          </li>
-          <li>
-            <h3>AI4SE &amp; SE4AI</h3>
-            <p>AI4SE methods, SE4AI practices, and quality engineering for AI systems.</p>
-          </li>
-        </ul>
-      </section>
+      <div class="rule" aria-hidden="true"></div>
     </main>
 
-    <footer class="site-footer">
-      <div class="container">
-        <p>© 2026 ruka · Less, but better.</p>
+    <footer id="about" class="about">
+      <h2>About</h2>
+      <div>
+        <p>I’m an R&amp;D intern at ByteDance, working on harness engineering and learning AI engineering in practice.</p>
+        <p>Interested in harness engineering, human-in-the-loop, large language models, AI4SE and SE4AI.</p>
       </div>
+      <ul>
+        <li><a href="https://github.com/Acow337">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/in/yuzhou-jin-115396321/">LinkedIn</a></li>
+        <li><a href="mailto:yzjin2001@qq.com">Email</a></li>
+        <li><a href="/rss.xml">RSS</a></li>
+      </ul>
+      <small>© 2026 ruka · Less, but better.</small>
     </footer>
 
-    <script src="/script.js"></script>
+    <script src="/site.js?v=20261230"></script>
+    <script src="/scenes.js?v=20261230"></script>
+    <script src="/script.js?v=20261230"></script>
   </body>
 </html>

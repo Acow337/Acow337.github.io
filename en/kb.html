@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>All learning sites · ruka</title>
+    <meta name="description" content="Every learning site by ruka: LLMs, computer systems, economics and laptops" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title="ruka" href="/rss.xml" />
+    <script>(function(){var t;try{t=localStorage.getItem('ruka-theme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t})()</script>
+    <link rel="stylesheet" href="/style.css?v=20261230" />
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="/en/" aria-label="ruka, home"><svg viewBox="0 0 90 35" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="4.6"><path d="M4 33V12M4 23C4 16 8 13.6 15 13.6"/><path d="M22 12V22.6A8.4 8.4 0 0 0 38.8 22.6V12"/><path d="M47.5 1V33M63 12L49 23.5M53.5 20L64 33"/><circle cx="77" cy="22.5" r="8.3"/><path d="M85.7 12V33"/></g></svg></a>
+      <nav aria-label="Main navigation">
+        <a href="/en/#kb">Learn</a>
+        <a href="/en/#blog">Blog</a>
+        <a href="/en/#about">About</a>
+      </nav>
+      <a class="lang" id="lang" href="/kb.html" lang="zh-CN">中文</a>
+      <button id="theme-toggle" type="button" aria-label="Switch theme"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M12 3.4a8.6 8.6 0 0 1 0 17.2z" fill="currentColor"/></svg></button>
+    </header>
+
+    <main class="list">
+      <h1>All learning sites</h1>
+      <p class="note">These sites are in Chinese.</p>
+
+      <!-- 新增知识库：复制一段 a.entry。没有画就去掉 data-art，那一格会先画一条「一」 -->
+      <div class="rows">
+        <a class="entry" href="https://acow337.github.io/learn-llm/" hreflang="zh-CN">
+          <p class="meta">learn-llm</p>
+          <div class="thumb" data-art="llm"></div>
+          <div class="text">
+            <h2>Training an LLM from scratch</h2>
+            <p class="lead">From gibberish to poems: how a large language model gets trained.</p>
+          </div>
+          <span class="go" aria-hidden="true"></span>
+        </a>
+        <a class="entry" href="https://acow337.github.io/learn-cs/" hreflang="zh-CN">
+          <p class="meta">learn-cs</p>
+          <div class="thumb" data-art="cs"></div>
+          <div class="text">
+            <h2>The systems metro map</h2>
+            <p class="lead">Networks, backend, operating systems and design questions as metro lines.</p>
+          </div>
+          <span class="go" aria-hidden="true"></span>
+        </a>
+        <a class="entry" href="https://acow337.github.io/learn-economic/" hreflang="zh-CN">
+          <p class="meta">learn-economic</p>
+          <div class="thumb" data-art="economic"></div>
+          <div class="text">
+            <h2>The economy as a machine</h2>
+            <p class="lead">The economy is a machine, and money is the water inside it.</p>
+          </div>
+          <span class="go" aria-hidden="true"></span>
+        </a>
+        <a class="entry" href="https://acow337.github.io/learn-computer/" hreflang="zh-CN">
+          <p class="meta">learn-computer</p>
+          <div class="thumb" data-art="computer"></div>
+          <div class="text">
+            <h2>Inside a laptop</h2>
+            <p class="lead">Take a laptop apart, starting from a single voltage switch.</p>
+          </div>
+          <span class="go" aria-hidden="true"></span>
+        </a>
+      </div>
+      <div class="rule" aria-hidden="true"></div>
+    </main>
+
+    <footer class="foot">© 2026 ruka · Less, but better.</footer>
+
+    <script src="/site.js?v=20261230"></script>
+    <script src="/scenes.js?v=20261230"></script>
+  </body>
+</html>

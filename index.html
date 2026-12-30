@@ -3,104 +3,95 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ruka · 知识库与 Blog</title>
+    <meta name="description" content="ruka 的知识库与 blog：把大模型、计算机基础、经济学和笔记本电脑画成能动手的图，也写 Harness Engineering。" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="shortcut icon" href="/favicon.svg" />
-    <title>ruka · 个人博客</title>
-    <meta name="description" content="ruka 的个人博客，记录 Harness Engineering 与 AI Agent 的学习与实践。" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
-    <link rel="stylesheet" href="style.css" />
+    <link rel="alternate" type="application/rss+xml" title="ruka" href="/rss.xml" />
+    <script>(function(){var t;try{t=localStorage.getItem('ruka-theme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t})()</script>
+    <link rel="stylesheet" href="/style.css?v=20261230" />
   </head>
-  <body class="home-page">
-    <header class="site-header">
-      <div class="container nav-wrap">
-        <a class="logo" href="#">ruka的个人博客</a>
-
-        <div class="nav-right">
-          <button id="menu-toggle" class="menu-toggle" type="button" aria-label="打开导航" aria-expanded="false" aria-controls="site-nav">
-            ☰
-          </button>
-
-          <nav id="site-nav" class="nav" aria-label="主导航">
-            <a href="#about">关于</a>
-            <a href="blog.html">全部文章</a>
-            <a href="https://github.com/Acow337" target="_blank" rel="noopener">GitHub</a>
-            <a href="https://www.linkedin.com/in/yuzhou-jin-115396321/" target="_blank" rel="noopener">LinkedIn</a>
-            <a href="mailto:yzjin2001@qq.com">邮箱</a>
-            <a href="/en/">EN</a>
-          </nav>
-
-          <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换主题">
-            <span class="theme-icon" aria-hidden="true">☀️</span>
-          </button>
-        </div>
-      </div>
+  <body>
+    <header class="top">
+      <a class="brand" href="/" aria-label="ruka 首页"><svg viewBox="0 0 90 35" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="4.6"><path d="M4 33V12M4 23C4 16 8 13.6 15 13.6"/><path d="M22 12V22.6A8.4 8.4 0 0 0 38.8 22.6V12"/><path d="M47.5 1V33M63 12L49 23.5M53.5 20L64 33"/><circle cx="77" cy="22.5" r="8.3"/><path d="M85.7 12V33"/></g></svg></a>
+      <nav aria-label="主导航">
+        <a href="#kb">知识库</a>
+        <a href="#blog">Blog</a>
+        <a href="#about">关于</a>
+      </nav>
+      <a class="lang" id="lang" href="/en/" lang="en">EN</a>
+      <button id="theme-toggle" type="button" aria-label="切换主题"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M12 3.4a8.6 8.6 0 0 1 0 17.2z" fill="currentColor"/></svg></button>
     </header>
 
     <main>
-      <section class="hero container">
-        <h1>Hi, I'm ruka.</h1>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="#posts">阅读文章</a>
-          <a class="btn btn-ghost" href="#about">关于我</a>
+      <h1 class="sr">从一画起</h1>
+
+      <!-- 知识库：每个入口是一个 a.kb，画在 scenes.js 里 -->
+      <section id="kb" class="strip" aria-label="知识库">
+        <div class="intro" data-art="word">
+          <div class="say">
+            <h2>知识库</h2>
+            <p>我是 ruka。学一样东西，就把它画到<wbr />能动手为止。</p>
+          </div>
         </div>
+        <a class="kb kb-llm" data-art="llm" href="https://acow337.github.io/learn-llm/">
+          <div class="cap">
+            <h3>从零训练<wbr />大模型</h3>
+            <p>从乱码到诗：一个大模型<wbr />是怎样<wbr />训练出来的。</p>
+            <span class="go" aria-hidden="true"></span>
+          </div>
+        </a>
+        <a class="kb kb-cs" data-art="cs" href="https://acow337.github.io/learn-cs/">
+          <div class="cap">
+            <h3>底层线路图</h3>
+            <p>网络、后端、操作系统<wbr />和场景题，画成一张地铁图。</p>
+            <span class="go" aria-hidden="true"></span>
+          </div>
+        </a>
+        <a class="kb kb-eco" data-art="economic" href="https://acow337.github.io/learn-economic/">
+          <div class="cap">
+            <h3>经济机器图解</h3>
+            <p>经济是一台机器，钱是里面的水。</p>
+            <span class="go" aria-hidden="true"></span>
+          </div>
+        </a>
+        <a class="kb kb-pc" data-art="computer" href="https://acow337.github.io/learn-computer/">
+          <div class="cap">
+            <h3>笔记本电脑<wbr />第一性原理</h3>
+            <p>从一个电压开关<wbr />讲起，把一台笔记本电脑<wbr />拆到底。</p>
+            <span class="go" aria-hidden="true"></span>
+          </div>
+        </a>
+        <a class="more" href="/kb.html">更多<span class="sr">知识库</span><span class="go" aria-hidden="true"></span></a>
       </section>
 
-      <section id="about" class="container section about">
-        <h2>关于我</h2>
-        <p>目前在字节跳动实习，做harness engineering相关的工作，正在学习AI工程化相关的内容</p>
-        <div class="social-icons" aria-label="联系方式">
-          <a href="https://github.com/Acow337" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
-            <i class="fa-brands fa-github"></i>
-          </a>
-          <a href="mailto:yzjin2001@qq.com" aria-label="邮箱" title="邮箱">
-            <i class="fa-regular fa-envelope"></i>
-          </a>
-          <a href="https://www.linkedin.com/in/yuzhou-jin-115396321/" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn">
-            <i class="fa-brands fa-linkedin"></i>
-          </a>
+      <section id="blog" class="blog">
+        <h2>Blog</h2>
+        <div class="posts">
+          <div id="post-list" aria-live="polite"></div>
+          <a class="more" href="/blog.html">更多<span class="sr">文章</span><span class="go" aria-hidden="true"></span></a>
         </div>
+        <div class="ring" data-art="loop"></div>
       </section>
-
-      <section id="posts" class="container section">
-        <div class="section-head">
-          <h2>博客</h2>
-          <a href="blog.html" class="text-link">查看全部</a>
-        </div>
-
-        <div id="post-list" class="post-list" aria-live="polite">
-          <p class="post-loading">正在从 Markdown 加载文章...</p>
-        </div>
-      </section>
-
-      <section id="projects" class="container section">
-        <h2>关注方向</h2>
-        <ul class="focus-list">
-          <li>
-            <h3>Harness Engineering</h3>
-            <p>测试基建、评测流水线、可观测性与稳定性工程实践。</p>
-          </li>
-          <li>
-            <h3>Human-in-the-loop</h3>
-            <p>人机协同工作流设计、反馈闭环与策略持续迭代。</p>
-          </li>
-          <li>
-            <h3>Large Language Model</h3>
-            <p>底层原理、训练/推理机制与算法优化。</p>
-          </li>
-          <li>
-            <h3>AI4SE &amp; SE4AI</h3>
-            <p>AI4SE 方法、SE4AI 实践与面向 AI 系统的工程质量建设。</p>
-          </li>
-        </ul>
-      </section>
+      <div class="rule" aria-hidden="true"></div>
     </main>
 
-    <footer class="site-footer">
-      <div class="container">
-        <p>© 2026 ruka · Less, but better.</p>
+    <footer id="about" class="about">
+      <h2>关于</h2>
+      <div>
+        <p>目前在字节跳动实习，做 Harness Engineering 相关的工作，正在学习 AI 工程化。</p>
+        <p>关注 Harness Engineering、Human-in-the-loop、Large Language Model、AI4SE &amp; SE4AI。</p>
       </div>
+      <ul>
+        <li><a href="https://github.com/Acow337">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/in/yuzhou-jin-115396321/">LinkedIn</a></li>
+        <li><a href="mailto:yzjin2001@qq.com">邮箱</a></li>
+        <li><a href="/rss.xml">RSS</a></li>
+      </ul>
+      <small>© 2026 ruka · Less, but better.</small>
     </footer>
 
-    <script src="script.js"></script>
+    <script src="/site.js?v=20261230"></script>
+    <script src="/scenes.js?v=20261230"></script>
+    <script src="/script.js?v=20261230"></script>
   </body>
 </html>

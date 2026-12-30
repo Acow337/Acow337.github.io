@@ -1,11 +1,6 @@
+/* 文章页：取 Markdown，渲染正文、公式、代码，生成目录 */
 (function () {
-  var root = document.documentElement;
-  var themeToggle = document.getElementById('theme-toggle');
-  var themeIcon = themeToggle ? themeToggle.querySelector('.theme-icon') : null;
-  var menuToggle = document.getElementById('menu-toggle');
-  var nav = document.getElementById('site-nav');
   var postPage = document.getElementById('post-page');
-  var themeStorageKey = 'ruka-theme';
 
   function detectLang() {
     return window.location.pathname.startsWith('/en/') ? 'en' : 'zh';
@@ -37,31 +32,6 @@
     });
 
     return { meta: meta, content: mdText.slice(match[0].length) };
-  }
-
-  function applyTheme(theme) {
-    root.setAttribute('data-theme', theme);
-    if (themeIcon) themeIcon.textContent = theme === 'dark' ? '🌙' : '☀️';
-    if (themeToggle) themeToggle.setAttribute('aria-label', theme === 'dark' ? (isEn ? 'Switch to light mode' : '切换到浅色模式') : (isEn ? 'Switch to dark mode' : '切换到深色模式'));
-  }
-
-  function getPreferredTheme() {
-    var saved = localStorage.getItem(themeStorageKey);
-    if (saved === 'light' || saved === 'dark') return saved;
-    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  }
-
-  function closeNav() {
-    if (!nav || !menuToggle) return;
-    nav.classList.remove('nav-open');
-    menuToggle.setAttribute('aria-expanded', 'false');
-    menuToggle.textContent = '☰';
-    menuToggle.setAttribute('aria-label', isEn ? 'Open menu' : '打开导航');
-  }
-
-  function normalizeTags(tagStr) {
-    if (!tagStr) return [];
-    return tagStr.split(',').map(function (t) { return t.trim(); }).filter(Boolean);
   }
 
   function fallbackMarkdownToHtml(markdown) {
@@ -444,26 +414,74 @@
     postPage.prepend(note);
   }
 
+  /* 左侧目录：取正文里的 h2，读到哪一节就标出哪一节 */
+  function buildToc() {
+    var toc = document.getElementById('toc');
+    var heads = Array.from(postPage.querySelectorAll('.post-content h2'));
+    if (!toc || heads.length < 3) return;
+
+    var list = document.createElement('ol');
+    var links = heads.map(function (h, i) {
+      h.id = 's' + (i + 1);
+      var a = document.createElement('a');
+      a.href = '#' + h.id;
+      a.textContent = h.textContent;
+      var li = document.createElement('li');
+      li.appendChild(a);
+      list.appendChild(li);
+      return a;
+    });
+    toc.replaceChildren(list);
+
+    function mark() {
+      var now = -1;
+      heads.forEach(function (h, i) { if (h.getBoundingClientRect().top < window.innerHeight * .4) now = i; });
+      links.forEach(function (a, i) { if (i === now) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    }
+    window.addEventListener('scroll', mark, { passive: true });
+    mark();
+  }
+
+  /* 顶部那一笔：读多少，画多长 */
+  function trackProgress() {
+    var bar = document.getElementById('progress');
+    if (!bar) return;
+    function draw() {
+      var room = document.documentElement.scrollHeight - window.innerHeight;
+      bar.style.transform = 'scaleX(' + (room > 0 ? Math.min(1, window.scrollY / room) : 0) + ')';
+    }
+    window.addEventListener('scroll', draw, { passive: true });
+    window.addEventListener('resize', draw);
+    draw();
+  }
+
+  function showMissing() {
+    document.title = (isEn ? 'Post not found' : '没有这篇文章') + ' · ruka';
+    postPage.innerHTML = '<header class="post-header"><h1>' + (isEn ? 'This post isn’t here' : '没有这篇文章') + '</h1></header>' +
+      '<p class="post-summary">' + (isEn ? 'It may have been taken down, or the link is incomplete.' : '它可能已经下线，或者链接不完整。') + '</p>';
+  }
+
   async function loadPost() {
     if (!postPage) return;
     var params = new URLSearchParams(window.location.search);
     var file = params.get('file');
 
-    if (!file) {
-      postPage.innerHTML = '<p class="post-loading">' + (isEn ? 'No post file provided. Please open from blog list.' : '未指定文章路径，请从首页文章列表进入。') + '</p>';
+    // 只读本站 posts/ 下的文件，不替别的网址渲染内容
+    if (!file || !/^\/posts\/[^?#]+\.md$/.test(file)) {
+      showMissing();
       return;
     }
 
     try {
       var fileUrl = file + (file.indexOf('?') >= 0 ? '&' : '?') + 'v=20260531c';
       var res = await fetch(fileUrl, { cache: 'reload' });
-      if (!res.ok) throw new Error('load failed');
+      if (res.status === 404) {
+        showMissing();
+        return;
+      }
+      if (!res.ok) throw new Error('load failed: ' + res.status);
       var text = await res.text();
       var parsed = parseFrontMatter(text);
-      var tags = normalizeTags(parsed.meta.tags).map(function (tag) {
-        return '<span>#' + escapeHtml(tag) + '</span>';
-      }).join('');
-
       var normalizedMarkdown = normalizeLatexForRendering(parsed.content || '');
       var extracted = extractDisplayMathBlocks(normalizedMarkdown);
       var rawHtml = renderMarkdownToHtml(extracted.markdown);
@@ -476,7 +494,6 @@
         '  <h1>' + escapeHtml(parsed.meta.title || (isEn ? 'Untitled Post' : '未命名文章')) + '</h1>',
         '  <p class="meta">' + escapeHtml(parsed.meta.date || (isEn ? 'Unknown date' : '未知日期')) + (parsed.meta.readingTime ? ' · ' + escapeHtml(parsed.meta.readingTime) : '') + '</p>',
         parsed.meta.summary ? '  <p class="post-summary">' + escapeHtml(parsed.meta.summary) + '</p>' : '',
-        tags ? '  <div class="tags">' + tags + '</div>' : '',
         '</header>',
         '<section class="post-content">' + finalHtml + '</section>'
       ].join('\n');
@@ -487,45 +504,14 @@
       showDependencyNote();
       enhanceCodeBlocks();
       renderMath();
+      buildToc();
+      window.breakWords(postPage, '.post-header h1, .post-summary, .post-content h2, .post-content h3');
     } catch (e) {
-      postPage.innerHTML = '<p class="post-loading">' + (isEn ? 'Failed to load post. Check file path and availability.' : '文章加载失败，请检查链接或文件是否存在。') + '</p>';
+      postPage.innerHTML = '<p class="note">' + (isEn ? 'The post didn’t load. Refresh to try again.' : '文章没加载出来，刷新再试一次。') + '</p>';
       console.error(e);
     }
   }
 
-  var currentTheme = getPreferredTheme();
-  applyTheme(currentTheme);
-
-  if (themeToggle) {
-    themeToggle.addEventListener('click', function () {
-      currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
-      localStorage.setItem(themeStorageKey, currentTheme);
-      applyTheme(currentTheme);
-    });
-  }
-
-  if (menuToggle && nav) {
-    menuToggle.addEventListener('click', function () {
-      var isOpen = nav.classList.toggle('nav-open');
-      menuToggle.setAttribute('aria-expanded', String(isOpen));
-      menuToggle.textContent = isOpen ? '✕' : '☰';
-      menuToggle.setAttribute('aria-label', isOpen ? (isEn ? 'Close menu' : '关闭导航') : (isEn ? 'Open menu' : '打开导航'));
-    });
-
-    nav.querySelectorAll('a').forEach(function (link) {
-      link.addEventListener('click', function () { closeNav(); });
-    });
-
-    document.addEventListener('click', function (event) {
-      var clickedInsideMenu = nav.contains(event.target);
-      var clickedToggle = menuToggle.contains(event.target);
-      if (!clickedInsideMenu && !clickedToggle) closeNav();
-    });
-
-    window.addEventListener('resize', function () {
-      if (window.innerWidth > 760) closeNav();
-    });
-  }
-
+  trackProgress();
   loadPost();
 })();

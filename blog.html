@@ -3,53 +3,35 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="shortcut icon" href="/favicon.svg" />
     <title>全部文章 · ruka</title>
     <meta name="description" content="ruka 博客完整文章列表" />
-    <link rel="stylesheet" href="style.css" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title="ruka" href="/rss.xml" />
+    <script>(function(){var t;try{t=localStorage.getItem('ruka-theme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t})()</script>
+    <link rel="stylesheet" href="/style.css?v=20261230" />
   </head>
-  <body class="home-page">
-    <header class="site-header">
-      <div class="container nav-wrap">
-        <a class="logo" href="index.html">ruka的个人博客</a>
-
-        <div class="nav-right">
-          <button id="menu-toggle" class="menu-toggle" type="button" aria-label="打开导航" aria-expanded="false" aria-controls="site-nav">☰</button>
-          <nav id="site-nav" class="nav" aria-label="主导航">
-            <a href="index.html#about">关于</a>
-            <a href="blog.html">全部文章</a>
-            <a href="https://github.com/Acow337" target="_blank" rel="noopener">GitHub</a>
-            <a href="https://www.linkedin.com/in/yuzhou-jin-115396321/" target="_blank" rel="noopener">LinkedIn</a>
-            <a href="mailto:yzjin2001@qq.com">邮箱</a>
-            <a href="/en/blog.html">EN</a>
-          </nav>
-          <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换主题">
-            <span class="theme-icon" aria-hidden="true">☀️</span>
-          </button>
-        </div>
-      </div>
+  <body>
+    <header class="top">
+      <a class="brand" href="/" aria-label="ruka 首页"><svg viewBox="0 0 90 35" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="4.6"><path d="M4 33V12M4 23C4 16 8 13.6 15 13.6"/><path d="M22 12V22.6A8.4 8.4 0 0 0 38.8 22.6V12"/><path d="M47.5 1V33M63 12L49 23.5M53.5 20L64 33"/><circle cx="77" cy="22.5" r="8.3"/><path d="M85.7 12V33"/></g></svg></a>
+      <nav aria-label="主导航">
+        <a href="/#kb">知识库</a>
+        <a href="/#blog">Blog</a>
+        <a href="/#about">关于</a>
+      </nav>
+      <a class="lang" id="lang" href="/en/blog.html" lang="en">EN</a>
+      <button id="theme-toggle" type="button" aria-label="切换主题"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M12 3.4a8.6 8.6 0 0 1 0 17.2z" fill="currentColor"/></svg></button>
     </header>
 
-    <main class="container section">
-      <div class="section-head">
-        <h1 class="list-title">全部文章</h1>
-        <a href="index.html" class="text-link">返回首页</a>
-      </div>
-
-      <div id="full-post-list" class="post-list" aria-live="polite">
-        <p class="post-loading">正在加载文章...</p>
-      </div>
-
+    <main class="list">
+      <h1>全部文章</h1>
+      <div class="rows" id="full-post-list" aria-live="polite"></div>
+      <div class="rule" aria-hidden="true"></div>
       <div id="pagination" class="pagination"></div>
     </main>
 
-    <footer class="site-footer">
-      <div class="container">
-        <p>© 2026 ruka · Less, but better.</p>
-      </div>
-    </footer>
+    <footer class="foot">© 2026 ruka · Less, but better.</footer>
 
-    <script src="blog.js"></script>
+    <script src="/site.js?v=20261230"></script>
+    <script src="/blog.js?v=20261230"></script>
   </body>
 </html>

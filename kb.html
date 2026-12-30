@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>全部知识库 · ruka</title>
+    <meta name="description" content="ruka 的全部知识库：大模型、计算机基础、经济学和笔记本电脑" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title="ruka" href="/rss.xml" />
+    <script>(function(){var t;try{t=localStorage.getItem('ruka-theme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t})()</script>
+    <link rel="stylesheet" href="/style.css?v=20261230" />
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="/" aria-label="ruka 首页"><svg viewBox="0 0 90 35" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="4.6"><path d="M4 33V12M4 23C4 16 8 13.6 15 13.6"/><path d="M22 12V22.6A8.4 8.4 0 0 0 38.8 22.6V12"/><path d="M47.5 1V33M63 12L49 23.5M53.5 20L64 33"/><circle cx="77" cy="22.5" r="8.3"/><path d="M85.7 12V33"/></g></svg></a>
+      <nav aria-label="主导航">
+        <a href="/#kb">知识库</a>
+        <a href="/#blog">Blog</a>
+        <a href="/#about">关于</a>
+      </nav>
+      <a class="lang" id="lang" href="/en/kb.html" lang="en">EN</a>
+      <button id="theme-toggle" type="button" aria-label="切换主题"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M12 3.4a8.6 8.6 0 0 1 0 17.2z" fill="currentColor"/></svg></button>
+    </header>
+
+    <main class="list">
+      <h1>全部知识库</h1>
+
+      <!-- 新增知识库：复制一段 a.entry。没有画就去掉 data-art，那一格会先画一条「一」 -->
+      <div class="rows">
+        <a class="entry" href="https://acow337.github.io/learn-llm/">
+          <p class="meta">learn-llm</p>
+          <div class="thumb" data-art="llm"></div>
+          <div class="text">
+            <h2>从零训练<wbr />大模型</h2>
+            <p class="lead">从乱码到诗：一个大模型<wbr />是怎样<wbr />训练出来的。</p>
+          </div>
+          <span class="go" aria-hidden="true"></span>
+        </a>
+        <a class="entry" href="https://acow337.github.io/learn-cs/">
+          <p class="meta">learn-cs</p>
+          <div class="thumb" data-art="cs"></div>
+          <div class="text">
+            <h2>底层线路图</h2>
+            <p class="lead">网络、后端、操作系统<wbr />和场景题，画成一张地铁图。</p>
+          </div>
+          <span class="go" aria-hidden="true"></span>
+        </a>
+        <a class="entry" href="https://acow337.github.io/learn-economic/">
+          <p class="meta">learn-economic</p>
+          <div class="thumb" data-art="economic"></div>
+          <div class="text">
+            <h2>经济机器图解</h2>
+            <p class="lead">经济是一台机器，钱是里面的水。</p>
+          </div>
+          <span class="go" aria-hidden="true"></span>
+        </a>
+        <a class="entry" href="https://acow337.github.io/learn-computer/">
+          <p class="meta">learn-computer</p>
+          <div class="thumb" data-art="computer"></div>
+          <div class="text">
+            <h2>笔记本电脑<wbr />第一性原理</h2>
+            <p class="lead">从一个电压开关<wbr />讲起，把一台笔记本电脑<wbr />拆到底。</p>
+          </div>
+          <span class="go" aria-hidden="true"></span>
+        </a>
+      </div>
+      <div class="rule" aria-hidden="true"></div>
+    </main>
+
+    <footer class="foot">© 2026 ruka · Less, but better.</footer>
+
+    <script src="/site.js?v=20261230"></script>
+    <script src="/scenes.js?v=20261230"></script>
+  </body>
+</html>
