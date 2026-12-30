@@ -2,7 +2,7 @@
 title: Meta-Harness 论文解读：把 LLM 系统优化从调 Prompt 推进到调 Harness 代码
 date: 2026-05-31
 readingTime: 14 min
-summary: Meta-Harness 论文解读：把 LLM 系统优化从调 Prompt 推进到调 Harness 代码
+summary: 它把“模型外层系统工程（harness）”从经验主义，变成了可自动迭代优化的对象。
 tags: PaperReview, HarnessEngineering, LLMSystems
 ---
 
