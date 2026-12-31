@@ -1,10 +1,11 @@
-/* 首页的画：「从一画起」的字形，以及「一」穿过的几个知识库场景。
- * kb.html 列表里的小图是同一幅画，由 style.css 的 .thumb 裁出一角。
+/* 首页的画：「从一画起」的字形，以及「一」穿过的四个知识库场景。
+ * kb.html 列表里的小图是同一幅画，由 style.css 的 .thumb 裁出一角。后四个知识库的画只用在列表里。
  *
  * 约定（加新场景时照做，线就能接上）：
  * - 每个场景的 viewBox 都是 0 0 285 540，左侧字形是 0 0 300 540，所以并排时比例一致。
  * - 主线粗 12，从左边缘进、右边缘出。进线高度 = 左邻居的出线高度：
  *   字形 192 → llm 424.7 → cs 150 → economic 400 → computer 400。
+ *   只用在列表里的几幅也照这个画法：energy 400 → algo 170 → embodied 424 → capital 362。
  * - 主线用 ln() 画，首次加载时会沿着线依次画出来。
  * - 颜色全部写成 CSS 变量，浅色和深色两套值在 style.css 里。
  */
@@ -20,6 +21,16 @@
     return '<svg class="art" viewBox="0 0 285 540" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">' +
       '<clipPath id="' + id + '-box"><path d="M0 0H286V546H0Z"/></clipPath>' +
       '<g clip-path="url(#' + id + '-box)">' + body + '</g>' + line + '</svg>';
+  }
+
+  // 把参数方程 p(t) = [x, y] 画成平滑曲线，分 n 段
+  function plot(p, from, to, n) {
+    var h = (to - from) / n, d = 'M' + p(from).join(' ');
+    for (var i = 0; i < n; i++) {
+      var t = from + i * h, a = p(t), b = p(t + h), a1 = p(t + h / 100), b1 = p(t + h * .99), k = 100 / 3;
+      d += 'C' + [a[0] + (a1[0] - a[0]) * k, a[1] + (a1[1] - a[1]) * k, b[0] + (b1[0] - b[0]) * k, b[1] + (b1[1] - b[1]) * k, b[0], b[1]].map(function (v) { return v.toFixed(1); }).join(' ');
+    }
+    return d;
   }
 
   /* ---------- 字形：从 一 画 起。与主线同一支笔 ---------- */
@@ -162,6 +173,212 @@
     '<path d="M46 414H239L268 486Q270 492 263 492H22Q15 492 17 486Z" fill="var(--p-card)" stroke="var(--p-line)" stroke-width="3.5" stroke-linejoin="round" opacity=".95"/><g fill="var(--p-line)" opacity=".6">' + keys + '</g><rect x="112" y="473" width="61" height="11" rx="3" fill="none" stroke="var(--p-line)" stroke-width="2.5" opacity=".7"/>',
     ln(pulse, 'var(--p-line)', 12) + '<g class="on"><circle r="6" fill="#fff"><animateMotion dur="5s" repeatCount="indefinite" path="' + pulse + '"/></circle></g>');
 
+  /* ---------- learn-energy：一小时一条天色，线是晴天的光伏出力曲线 ---------- */
+  function energy() {
+    // 天色和曲线都取自 learn-energy：js/core/scene.js 的 SKY，js/models.js 的 pv。每行是时刻，天顶、中段、地平线的颜色
+    var SKY = [[4.2, '10163a', '232658', '4a3f74'], [5.4, '26306a', '6a4f8c', 'e08a78'], [7.5, '6fa9dc', 'b5d6ea', 'ffe3b0'], [10, '86c5ee', 'b4dcf3', 'e2f3f8'],
+      [13, '7cbfee', 'abd8f3', 'dff1f7'], [16, '86c0e6', 'bddcea', 'fbeccb'], [17.6, '6a93c8', 'e3b8a0', 'ffcf7d'], [18.6, '34407f', 'b5668a', 'ff9a58'],
+      [19.6, '1e2559', '5b3b7a', 'd7646a'], [20.6, '141a45', '2c2c63', '6a4478'], [22, '0c1134', '191e4a', '31306a'], [24, '0b1030', '161b45', '272b5e']];
+
+    function mix(a, b, k) {
+      return '#' + [0, 2, 4].map(function (i) {
+        var x = parseInt(a.substr(i, 2), 16), y = parseInt(b.substr(i, 2), 16);
+        return (256 + Math.round(x + (y - x) * k)).toString(16).slice(1);
+      }).join('');
+    }
+    function sun(h) { return Math.max(0, Math.sin(Math.PI * (h - 6) / 12.5)); }
+    function hourX(h) { return -7.5 + (h - 4) * 15; }
+    function output(h) { return [hourX(h), 400 - 292 * Math.pow(sun(h), 1.3)]; }
+
+    // 从凌晨四点到半夜，天和地都切成二十条
+    var defs = '', hours = '';
+    for (var i = 0; i < 20; i++) {
+      var h = 4.5 + i, s = 1, x = hourX(4 + i);
+      while (SKY[s][0] < h) s++;
+      var a = SKY[s - 1], b = SKY[s], k = (h - a[0]) / (b[0] - a[0]);
+      defs += '<linearGradient id="en-' + i + '" x2="0" y2="1"><stop stop-color="' + mix(a[1], b[1], k) + '"/><stop offset=".55" stop-color="' + mix(a[2], b[2], k) + '"/><stop offset="1" stop-color="' + mix(a[3], b[3], k) + '"/></linearGradient>';
+      hours += '<path fill="url(#en-' + i + ')" d="M' + x + ' 0h15.4V400H' + x + 'Z"/>' +
+        '<path fill="' + mix('12163a', 'a7b872', Math.min(1, .16 + sun(h) * 1.15)) + '" d="M' + x + ' 400h15.4V546H' + x + 'Z"/>';
+    }
+
+    function panel(x, y, z) {
+      var L = 124 * z, H = 27 * z, S = 17 * z, cells = '';
+      var edge = 'M' + x + ' ' + y + 'h' + L + 'l' + S + ' ' + -H + 'h' + -L + 'Z';
+      for (var n = 1; n < 8; n++) cells += 'M' + (x + L * n / 8) + ' ' + y + 'l' + S + ' ' + -H;
+      cells += 'M' + (x + S / 2) + ' ' + (y - H / 2) + 'h' + L;
+      return '<path d="M' + (x + L * .2) + ' ' + y + 'v8M' + (x + L * .8) + ' ' + y + 'v8" stroke="#59616b" stroke-width="3"/><path d="' + edge + '" fill="url(#en-pv)"/>' +
+        '<path d="' + cells + '" stroke="#c5d6ee" stroke-width="1" opacity=".6"/><path d="' + edge + '" fill="none" stroke="#dfe5ea" stroke-width="1.8" stroke-linejoin="round"/>';
+    }
+
+    function house(x, w, H, flat) {
+      var y = 396 - H, windows = '';
+      for (var r = y + 5; r < 386; r += 10) windows += '<path d="M' + (x + w * .16) + ' ' + r + 'h' + w * .26 + 'v5.5h' + -w * .26 + 'zM' + (x + w * .58) + ' ' + r + 'h' + w * .26 + 'v5.5h' + -w * .26 + 'z"/>';
+      return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + H + '" fill="#7d7488"/><g fill="#ffd76a">' + windows + '</g>' +
+        (flat ? '<rect x="' + (x - 1) + '" y="' + (y - 3) + '" width="' + (w + 2) + '" height="4" fill="#565c78"/>' :
+          '<path d="M' + (x - 3) + ' ' + (y + 1) + 'l' + (w / 2 + 3) + '-12l' + (w / 2 + 3) + ' 12Z" fill="#a4503f"/>');
+    }
+
+    function current(d, color, width) {
+      return '<path class="flow on" fill="none" stroke="' + color + '" stroke-width="' + width + '" stroke-linecap="round" stroke-dasharray=".1 15" d="' + d + '"/>';
+    }
+    function wire(d, color) {
+      return '<path fill="none" stroke="' + color + '" stroke-width="3" opacity=".35" d="' + d + '"/>' + current(d, color, 6);
+    }
+
+    return scene('energy',
+      defs + '<linearGradient id="en-pv"><stop offset=".42" stop-color="#24468c"/><stop offset=".56" stop-color="#8ab8ea"/><stop offset=".7" stop-color="#24468c"/></linearGradient>' +
+      '<radialGradient id="en-glow"><stop offset=".25" stop-color="#ffe27a" stop-opacity=".9"/><stop offset="1" stop-color="#ffe27a" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="en-dusk" x2="0" y2="1"><stop style="stop-color:var(--n-bg);stop-opacity:0"/><stop offset=".96" style="stop-color:var(--n-bg)"/></linearGradient>' +
+      hours + '<rect x="-9" width="303" height="546" fill="#0b1030" style="opacity:var(--n-dim)"/>' +
+      '<g fill="#fff"><circle cx="244" cy="40" r="1.6"/><circle cx="281" cy="52" r="1.3"/><circle cx="238" cy="118" r="1.3"/><circle cx="274" cy="156" r="1.7"/><circle cx="251" cy="206" r="1.2"/><circle cx="286" cy="226" r="1.3"/><circle cx="6" cy="44" r="1.4"/><circle cx="-2" cy="112" r="1.2"/><circle cx="11" cy="168" r="1.3"/></g>' +
+      '<path d="M262 74a15 15 0 1 0 14 21a12.5 12.5 0 0 1-14-21Z" fill="#f4ecd2"/><circle cx="116" cy="108" r="88" fill="url(#en-glow)"/>' +
+      house(224, 19, 20) + house(246, 13, 38, true) + house(262, 19, 22) +
+      '<rect x="-9" y="400" width="303" height="146" fill="url(#en-dusk)"/>' + panel(31, 445, .76) + panel(20, 475, .88) + panel(9, 510, 1) +
+      // 电池集装箱：电量条来回充放
+      '<path d="M176 508h112" stroke="#0a0e26" stroke-width="5" opacity=".5"/><path d="M270 506l12-8v-50l-12 8Z" fill="#b9c0c2"/><path d="M172 456l12-8h98l-12 8Z" fill="#fff"/><path d="M172 456h98v50h-98Z" fill="#eef0ee"/><path d="M191.6 482v21M211.2 482v21M230.8 482v21M250.4 482v21" stroke="#c3cac9" stroke-width="1.5"/>' +
+      '<rect x="181" y="463" width="80" height="15" rx="3.5" fill="#20343a"/><rect class="soc" x="183.5" y="465.5" width="75" height="10" rx="2" fill="#1fc7a4"/>' +
+      wire('M74 516V529H222V508', '#ffc531') + wire('M253 447V406', '#2fe3b9'),
+      ln('M-10 400H22.5' + plot(output, 6, 18.5, 14).replace(/^[^C]*/, '') + 'H295', 'var(--n-line)', 12) +
+      // 白点从正午的太阳出发，往晚上流
+      current(plot(output, 12.25, 18.5, 7) + 'H295', '#fff', 5) +
+      '<circle class="on" cx="116" cy="108" r="30" fill="#ffd43b" stroke="#fff3cf" stroke-width="5"/>');
+  }
+
+  /* ---------- algo-flipbook：翻一页走一步，线就是这排柱子的轮廓 ---------- */
+  function algo() {
+    // 冒泡排序的六页，pair 是每页正在比较的两格里左边那格。翻到头停一会儿，再一页页翻回去
+    var pages = ['315264', '135264', '132564', '132546', '123546', '123456'], pair = [0, 2, 4, 1, 3, 9];
+    var play = [0, 1, 2, 3, 4, 5, 5, 5, 5, 4, 3, 2, 1];
+    function flip(tag, at) {
+      return '<' + tag + ' calcMode="discrete" dur="11.7s" repeatCount="indefinite" values="' + play.map(at).join(';') + '"/>';
+    }
+    // 每页横移到不同位置的一组图形
+    function move(at, body) {
+      return '<g transform="translate(' + at(0) + ')">' + flip('animateTransform attributeName="transform" type="translate"', at) + body + '</g>';
+    }
+    function top(v) { return (400 - v * 38.33).toFixed(1); }
+
+    function bar(v) {
+      var box = ' x="37" y="' + top(v) + '" width="30" height="' + (v * 38.33).toFixed(1) + '"';
+      function lit(color, when) {
+        return '<rect opacity="0" fill="' + color + '"' + box + '>' + flip('animate attributeName="opacity"', function (p) { return when(pages[p].indexOf(v) - pair[p], p) ? 1 : 0; }) + '</rect>';
+      }
+      return move(function (p) { return pages[p].indexOf(v) * 36 + ' 0'; },
+        '<rect fill="var(--a-bar)"' + box + '/>' + lit('var(--a-now)', function (n) { return n === 0 || n === 1; }) + lit('var(--a-done)', function (n, p) { return p === 5; }) +
+        '<text x="52" y="391" text-anchor="middle" font-size="18" font-weight="600" fill="#15211b">' + v + '</text>');
+    }
+    function pointer(n, color) {
+      return move(function (p) { return (pair[p] + n) * 36 + ' 0'; }, '<path fill="' + color + '" d="M52 408l9 15h-18Z"/>');
+    }
+
+    // 线沿着柱顶走：纸外是粉笔的白，纸上是墨色
+    function steps(p) {
+      return 'M-2 400H34' + pages[p].split('').map(function (v, n) { return 'V' + top(v) + 'H' + (70 + n * 36); }).join('') + 'V170H287';
+    }
+    function skyline(color, clip) {
+      return '<g clip-path="url(#' + clip + ')">' + ln(steps(0), color, 12).replace('/>', '>' + flip('animate attributeName="d"', steps) + '</path>') + '</g>';
+    }
+
+    var board = '', ruled = '', i;
+    for (i = 1; i < 21; i++) board += 'M' + (i * 26 - 27) + ' 0V546M0 ' + i * 26 + 'H286';
+    for (i = 1; i < 20; i++) ruled += 'M' + (18 + i * 18) + ' 112V470M18 ' + (112 + i * 18) + 'H267';
+    var sheet = 'M18 112H267V426L223 470H18Z';
+
+    return scene('algo',
+      '<rect x="-1" width="287" height="546" fill="var(--a-bg)"/><path d="' + board + '" stroke="#fff" opacity=".06"/>' +
+      '<g fill="var(--a-under)" stroke="var(--a-rule)" stroke-width="1.5"><path transform="rotate(-4 142 300)" d="M18 112H267V470H18Z"/><path transform="rotate(2.5 142 300)" d="M18 112H267V470H18Z"/></g>' +
+      '<path d="' + sheet + '" fill="var(--a-page)"/><path d="' + ruled + '" stroke="var(--a-rule)" clip-path="url(#algo-in)" opacity=".7"/>' +
+      '<path d="M34 401H250" stroke="var(--a-ink)" stroke-width="3"/>' + ['1', '2', '3', '4', '5', '6'].map(bar).join('') + pointer(0, 'var(--a-i)') + pointer(1, 'var(--a-j)') +
+      // 卷起的页角，夹住这叠纸的长尾夹
+      '<path d="M267 426Q243 434 225 428Q231 447 223 470Z" fill="var(--a-under)"/><path d="M267 426Q243 434 225 428Q234 438 223 470Z" opacity=".1"/>' +
+      '<path d="M124 98C116 58 134 50 142 50S168 58 160 98" fill="none" stroke="#dbe5de" stroke-width="5"/><path d="M110 96H174L168 124H116Z" fill="#ffe250"/><path d="M110 96H174L172.7 102H111.3Z" opacity=".18"/>',
+      '<clipPath id="algo-in"><path d="' + sheet + '"/></clipPath><clipPath id="algo-out"><path d="M-2 0H18V546H-2ZM267 0H287V546H267Z"/></clipPath>' +
+      skyline('var(--a-chalk)', 'algo-out') + skyline('var(--a-ink)', 'algo-in'));
+  }
+
+  /* ---------- learn-embodied-ai：机械臂正在画这一笔 ---------- */
+  function embodied() {
+    function track(x) { var t = Math.min(1, Math.max(0, (x - 10) / 150)); return 170 + 254 * t * t * (3 - 2 * t); }
+
+    // 笔尖沿着线来回走，一圈取 32 步，两节臂和手腕的角度由逆运动学反解。肩在 (214, 374)，笔斜握 26°
+    var L1 = 160, L2 = 132, tool = 88, deg = 180 / Math.PI, tilt = 26 / deg, turn = [[], [], []];
+    for (var i = 0; i <= 32; i++) {
+      var tip = 86 - 40 * Math.cos(i / 16 * Math.PI), x = tip + tool * Math.sin(tilt) - 214, y = track(tip) - tool * Math.cos(tilt) - 374, r = Math.hypot(x, y);
+      var a = Math.atan2(y, x) + Math.acos((L1 * L1 + r * r - L2 * L2) / (2 * L1 * r)), b = Math.atan2(y - L1 * Math.sin(a), x - L1 * Math.cos(a));
+      if (b > 0) b -= 2 * Math.PI; // 小臂会越过 ±180°，不接上的话会突然甩一整圈
+      [a, b - a, tilt - b].forEach(function (v, n) { turn[n].push((v * deg).toFixed(2)); });
+    }
+    function joint(n, x, y, body) {
+      return '<g transform="translate(' + x + ' ' + y + ')"><g transform="rotate(' + turn[n][0] + ')"><animateTransform attributeName="transform" type="rotate" dur="9s" repeatCount="indefinite" values="' + turn[n].join(';') + '"/>' + body + '</g></g>';
+    }
+
+    // 一节臂：两端是半径 r 和 q 的圆，边是它们的外公切线，下半边压暗
+    function limb(L, r, q) {
+      var c = (r - q) / L, s = Math.sqrt(1 - c * c), x1 = r * c, y1 = r * s, x2 = L + q * c, y2 = q * s;
+      return '<path d="M' + x1 + ' ' + -y1 + 'L' + x2 + ' ' + -y2 + 'A' + q + ' ' + q + ' 0 0 1 ' + x2 + ' ' + y2 + 'L' + x1 + ' ' + y1 + 'A' + r + ' ' + r + ' 0 1 1 ' + x1 + ' ' + -y1 + 'Z" fill="var(--b-ink)" stroke="var(--b-bg)" stroke-width="3"/>' +
+        '<path d="M' + -r * .2 + ' ' + r * .3 + 'L' + L + ' ' + q * .3 + 'L' + x2 + ' ' + y2 + 'L' + x1 + ' ' + y1 + 'Q' + -r * .1 + ' ' + r + ' ' + -r * .2 + ' ' + r * .3 + 'Z" fill="var(--b-shade)"/>' +
+        '<path d="M' + L * .34 + ' ' + -r * .12 + 'H' + L * .74 + '" stroke="var(--b-bg)" stroke-width="5" stroke-linecap="round"/>' + bolt(r);
+    }
+    function bolt(r) { return '<circle r="' + r * .62 + '" fill="var(--b-bg)"/><circle r="' + r * .26 + '" fill="var(--b-ink)"/>'; }
+
+    var hand = '<path d="M-10 0H10V16H22V24L17 40L11 58H-11L-17 40L-22 24V16H-10Z" fill="var(--b-bg)" stroke="var(--b-bg)" stroke-width="5" stroke-linejoin="round"/>' +
+      '<path d="M-6 28H6V72L0 87L-6 72Z" fill="#d1281b"/><path fill="var(--b-ink)" d="M-10 0H10V16H22V24H-22V16H-10ZM-3.6 78H3.6L0 88ZM-19 22H-10L-6 38V56H-11L-18 40ZM19 22L18 40L11 56H6V38L10 22Z"/><circle r="13" fill="var(--b-ink)"/>' + bolt(13);
+
+    var tape = '';
+    for (i = -1; i < 12; i++) tape += 'M' + i * 26 + ' 524l20-22h13l-20 22Z';
+
+    return scene('embodied',
+      '<rect x="-1" width="287" height="546" fill="var(--b-bg)"/><rect x="-1" y="502" width="287" height="22" fill="var(--b-ink)"/><path d="' + tape + '" fill="var(--b-bg)"/>' +
+      '<g stroke="var(--b-ink)" stroke-width="3" stroke-linejoin="round"><path d="M22 460h40v40H22Z" fill="#fff"/><path d="M76 460h40v40H76Z" fill="#0a56c2"/></g><path d="M50 461.5h10.5v37H50ZM104 461.5h10.5v37H104Z" opacity=".2"/>',
+      ln('M-2 170H10' + plot(function (x) { return [x, track(x)]; }, 10, 160, 6).replace(/^[^C]*/, '') + 'H287', 'var(--b-ink)', 12) +
+      '<g class="on"><path d="M155 420L176 366H252L273 420Z" fill="var(--b-ink)"/><path d="M216 366H252L273 420H222Z" fill="var(--b-shade)"/>' +
+      joint(0, 214, 374, limb(L1, 30, 21) + joint(1, L1, 0, limb(L2, 21, 13) + joint(2, L2, 0, hand))) + '</g>');
+  }
+
+  /* ---------- birth-of-capitalism：银币滚在复利曲线上 ---------- */
+  function capital() {
+    function grow(x) { return 424 - 8 * (Math.exp(.0076 * x) - 1); }
+
+    // 钞票上的纽索纹：几圈相位错开的正弦
+    function rosette(cx, cy, r, n, layers, inner) {
+      var d = '', mid = r * (1 + inner) / 2, amp = r * (1 - inner), half = Math.PI / n;
+      function at(rad, a) { return (cx + rad * Math.cos(a)).toFixed(1) + ' ' + (cy + rad * Math.sin(a)).toFixed(1); }
+      for (var l = 0; l < layers; l++) {
+        var a = l / layers * 2 * half;
+        d += 'M' + at(mid, a);
+        for (var m = 0; m < 2 * n; m++) d += 'Q' + at(mid + (m % 2 ? -amp : amp), a + (m + .5) * half) + ' ' + at(mid, a + (m + 1) * half);
+      }
+      return d;
+    }
+
+    // 线下面的刻度：一大格一百年，从 1200 年到 2000 年
+    var waves = '', years = '', beads = '', i;
+    for (i = 0; i < 62; i++) waves += 'M' + (-60 - i * 5 % 42) + ' ' + i * 9 + 'q21-10 42 0t42 0t42 0t42 0t42 0t42 0t42 0t42 0t42 0';
+    for (i = 0; i <= 40; i++) years += 'M' + (i * 7.125).toFixed(1) + ' ' + (grow(i * 7.125) + 14).toFixed(1) + 'v' + (i % 5 ? 6 : 13);
+    for (i = 0; i < 36; i++) beads += '<circle r="2" transform="rotate(' + i * 10 + ') translate(62)"/>';
+    for (i = 0; i < 4; i++) beads += '<g transform="rotate(' + i * 90 + ')"><circle cx="11.6" cy="11.6" r="3.8"/><circle cx="22" cy="10.4" r="3.8"/><circle cx="10.4" cy="22" r="3.8"/></g>';
+
+    // 银币贴着线来回滚，光圈和指针用同一个节奏。off 是离线中心的距离，朝上为正
+    function rock(tag, values) { return '<' + tag + ' dur="10s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1" ' + values + '/>'; }
+    function ride(off) {
+      return rock('animateMotion', 'keyPoints="0;1;0" path="' + plot(function (x) {
+        var k = (grow(x + 1) - grow(x - 1)) / 2, n = off / Math.hypot(1, k);
+        return [x + k * n, grow(x) - n];
+      }, 86, 176, 4) + '"');
+    }
+
+    return scene('capital',
+      '<rect x="-1" width="287" height="546" fill="var(--g-bg)"/><path d="' + waves + '" fill="none" stroke="var(--g-wave)" stroke-width="1.1"/>' +
+      '<g fill="none" stroke="var(--g-lace)"><path d="' + rosette(120, 346, 196, 44, 7, .72) + '"/><path d="' + rosette(262, 30, 120, 26, 7, .5) + '"/></g>' +
+      '<path class="on" fill="none" stroke="var(--g-halo)" stroke-width="1.2" d="' + rosette(0, 0, 98, 28, 6, .84) + '">' + ride(78) + '</path>' +
+      '<path d="' + years + '" stroke="var(--g-tick)" stroke-width="1.8"/>',
+      ln(plot(function (x) { return [x, grow(x)]; }, -2, 287, 5), 'var(--g-line)', 12) +
+      '<g class="on"><path d="M0 0L8 15H-8Z" fill="#ff6a3d">' + ride(-12) + '</path><g>' + ride(78) +
+      '<circle r="69" fill="#f3f5f4" stroke="#20292d" stroke-width="6"/><path d="M-24 61.5A66 66 0 0 0 61.5-24A75 75 0 0 1-24 61.5Z" fill="#b9c2c6"/>' +
+      '<g>' + rock('animateTransform', 'attributeName="transform" type="rotate" values="0;75;0"') + '<g fill="#20292d">' + beads + '</g>' +
+      '<g fill="none" stroke="#20292d"><circle r="57.5" stroke-width="1.8"/><circle r="35" stroke-width="2.4"/><path d="M0-54V54M-54 0H54" stroke-width="8"/></g></g></g></g>');
+  }
+
   /* ---------- Blog：Meta-Harness 的外循环，圆就坐在同一条线上 ---------- */
   var t = isEn ? ['read history', 'propose', 'evaluate', 'archive', 'outer loop'] : ['读历史', '提候选', '跑评测', '写回去', '外循环'];
   var ring = 'M292 294A116 116 0 0 0 292 62A116 116 0 0 0 292 294';
@@ -172,13 +389,18 @@
     '<g fill="currentColor" font-size="19" font-weight="600"><text x="292" y="262" text-anchor="middle">' + t[0] + '</text><text x="430" y="185">' + t[1] + '</text><text x="292" y="36" text-anchor="middle">' + t[2] + '</text><text x="154" y="185" text-anchor="end">' + t[3] + '</text>' +
     '<text x="292" y="185" text-anchor="middle" fill="var(--soft-ink)" font-weight="500">' + t[4] + '</text></g></svg>';
 
-  var art = { word: word, llm: llm, cs: cs, economic: economic, computer: computer, loop: loop };
+  var art = { word: word, llm: llm, cs: cs, economic: economic, computer: computer, energy: energy, algo: algo, embodied: embodied, capital: capital, loop: loop };
   document.querySelectorAll('[data-art]').forEach(function (el) {
-    el.insertAdjacentHTML('afterbegin', art[el.dataset.art] || '');
+    var a = art[el.dataset.art];
+    el.insertAdjacentHTML('afterbegin', typeof a === 'function' ? a() : a || '');
   });
 
-  // 系统要求减少动态效果时，停住 SVG 里的列车、水滴和光点
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    document.querySelectorAll('[data-art] > svg').forEach(function (svg) { svg.setCurrentTime(1.4); svg.pauseAnimations(); });
-  }
+  // 只让看得见的画动，滚出屏幕就停住；系统要求减少动态效果时，全部定格
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var watch = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { e.target[e.isIntersecting ? 'unpauseAnimations' : 'pauseAnimations'](); });
+  }, { rootMargin: '100px' });
+  document.querySelectorAll('[data-art] > svg').forEach(function (svg) {
+    if (still) { svg.setCurrentTime(1.4); svg.pauseAnimations(); } else watch.observe(svg);
+  });
 })();
