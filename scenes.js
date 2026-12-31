@@ -1,4 +1,4 @@
-/* 首页的画：「从一画起」的字形，以及「一」穿过的四个知识库场景。
+/* 首页的画：「从一画起」的字形，「一」穿过的四个知识库场景，还有 Blog 里每篇文章的画。
  * kb.html 列表里的小图是同一幅画，由 style.css 的 .thumb 裁出一角。后四个知识库的画只用在列表里。
  *
  * 约定（加新场景时照做，线就能接上）：
@@ -379,28 +379,89 @@
       '<g fill="none" stroke="#20292d"><circle r="57.5" stroke-width="1.8"/><circle r="35" stroke-width="2.4"/><path d="M0-54V54M-54 0H54" stroke-width="8"/></g></g></g></g>');
   }
 
-  /* ---------- Blog：Meta-Harness 的外循环，圆就坐在同一条线上 ---------- */
-  var t = isEn ? ['read history', 'propose', 'evaluate', 'archive', 'outer loop'] : ['读历史', '提候选', '跑评测', '写回去', '外循环'];
-  var ring = 'M292 294A116 116 0 0 0 292 62A116 116 0 0 0 292 294';
-  var loop = '<svg class="loop" viewBox="0 0 585 300" role="img" aria-label="' + (isEn ? 'The Meta-Harness outer loop: read history, propose, evaluate, archive, repeat' : 'Meta-Harness 的外循环：读历史、提候选、跑评测、写回去，再来一圈') + '">' +
-    ln(ring, 'currentColor', 12) +
-    '<g fill="var(--bg)" stroke="currentColor" stroke-width="5"><circle cx="408" cy="178" r="11"/><circle cx="292" cy="62" r="11"/><circle cx="176" cy="178" r="11"/><circle cx="292" cy="294" r="11"/></g>' +
-    '<circle r="10" fill="var(--hot)"><animateMotion dur="7s" repeatCount="indefinite" path="' + ring + '"/></circle>' +
-    '<g fill="currentColor" font-size="19" font-weight="600"><text x="292" y="262" text-anchor="middle">' + t[0] + '</text><text x="430" y="185">' + t[1] + '</text><text x="292" y="36" text-anchor="middle">' + t[2] + '</text><text x="154" y="185" text-anchor="end">' + t[3] + '</text>' +
-    '<text x="292" y="185" text-anchor="middle" fill="var(--soft-ink)" font-weight="500">' + t[4] + '</text></g></svg>';
+  /* ---------- Blog：一篇文章一幅画，文章在 front matter 里用 art 点名 ----------
+   * 画宽 585，和首页左栏一样宽，图形居中，底线粗 12、贴着下边。排在最后的那幅，底线正好压在主线上。
+   * 图形画在正中 164 × 164 以内，字放在两边：窄屏只留正中这一块，字不显示。 */
+  function figure(label, body) {
+    return '<svg viewBox="0 0 585 164" preserveAspectRatio="xMidYMax slice" role="img" aria-label="' + label + '">' + body + '</svg>';
+  }
+  // 线上的站，和站名。朝左的字写在左边
+  function node(x, y, name, left) {
+    return '<circle cx="' + x + '" cy="' + y + '" r="11" fill="var(--bg)" stroke="currentColor" stroke-width="5"/>' +
+      '<text x="' + (left ? 210 : 374) + '" y="' + (y + 7) + '"' + (left ? ' text-anchor="end"' : '') + '>' + name + '</text>';
+  }
 
-  var art = { word: word, llm: llm, cs: cs, economic: economic, computer: computer, energy: energy, algo: algo, embodied: embodied, capital: capital, loop: loop };
-  document.querySelectorAll('[data-art]').forEach(function (el) {
-    var a = art[el.dataset.art];
-    el.insertAdjacentHTML('afterbegin', typeof a === 'function' ? a() : a || '');
-  });
+  // Meta-Harness 的外循环
+  function loop() {
+    var t = isEn ? ['read history', 'propose', 'evaluate', 'archive', 'outer loop'] : ['读历史', '提候选', '跑评测', '写回去', '外循环'];
+    var ring = 'M292 158A76 76 0 0 0 292 6A76 76 0 0 0 292 158';
+    return figure(isEn ? 'The Meta-Harness outer loop: read history, propose, evaluate, archive, repeat' : 'Meta-Harness 的外循环：读历史、提候选、跑评测、写回去，再来一圈',
+      ln(ring, 'currentColor', 12) + node(352, 129, t[0]) + node(352, 35, t[1]) + node(232, 35, t[2], true) + node(232, 129, t[3], true) +
+      '<text class="name" x="292" y="89" text-anchor="middle">' + t[4] + '</text>' +
+      '<circle r="10" fill="var(--hot)"><animateMotion dur="7s" repeatCount="indefinite" path="' + ring + '"/></circle>');
+  }
+
+  // Context Language Models：上下文是一个文件。旧的几行变红，缩成一条笔记，再接着往下写
+  function context() {
+    var t = isEn ? ['take a note', 'drop old', 'add new', 'context'] : ['记笔记', '删旧的', '加新的', '上下文'];
+    var T = 8, note = 30, size = [note, 74, 52, 64, 74, 52];   // 第 1 到 6 行的长短。改完一轮，剩下的和开头一模一样，才能一直接着放
+
+    // stops 是 [秒, 值]，停在最后一个值上，直到下一轮
+    function move(attr, stops, jump) {
+      stops = stops.concat([[T, stops[stops.length - 1][1]]]);
+      return '<animate attributeName="' + attr + '" dur="' + T + 's" repeatCount="indefinite" values="' + stops.map(function (s) { return s[1]; }).join(';') +
+        '" keyTimes="' + stops.map(function (s) { return +(s[0] / T).toFixed(4); }).join(';') +
+        (jump ? '" calcMode="discrete"/>' : '" calcMode="spline" keySplines="' + stops.slice(1).map(function () { return '.4 0 .2 1'; }).join(';') + '"/>');
+    }
+    function row(i) { return 34 + i * 17; }
+    function bar(i, length, body, color) {
+      return '<line x1="254" x2="' + (254 + length) + '" y1="' + row(i) + '" y2="' + row(i) + '"' + (color ? ' stroke="' + color + '"' : '') + '>' + (body || '') + '</line>';
+    }
+    function slide(from, to, i, j) { var s = [[0, row(i)], [from, row(i)], [to, row(j)]]; return move('y1', s) + move('y2', s); }
+
+    var lines = bar(0, 40) + bar(1, note), i, w, at;
+    for (i = 2; i < 5; i++) lines += bar(i, size[i - 1], move('opacity', [[0, 1], [1.4, 0]], true));
+    for (i = 1; i < 5; i++) {
+      w = 254 + size[i - 1]; at = i * .25 - .1;
+      lines += bar(i, 0, move('x2', [[0, 254], [at, 254], [at + .4, w], [2.1, w], [2.7, 254 + note]]) + slide(2.1, 2.7, i, 1) +
+        (i > 1 ? move('opacity', [[0, 1], [2.75, 0]], true) : move('opacity', [[0, 1], [3.2, 1], [3.7, 0]])), 'var(--hot)');
+    }
+    for (i = 5; i < 7; i++) lines += bar(i, size[i - 1], slide(2.6, 3.2, i, i - 3));
+    for (i = 4; i < 7; i++) {
+      w = 254 + size[i - 1]; at = 4 + (i - 4) * .8;
+      lines += bar(i, 0, move('x2', [[0, 254], [at, 254], [at + .6, w]]));
+    }
+
+    return figure(isEn ? 'The context as a file: drop old lines, leave a note, keep writing' : '上下文是一个文件：删掉旧的几行，留一条笔记，再接着往下写',
+      ln('M292 158H233V6H323L351 34V158Z', 'currentColor', 12) + '<path d="M323 8V34H349" fill="none" stroke="currentColor" stroke-width="5"/>' +
+      '<g stroke="currentColor" stroke-width="6">' + lines + '</g>' + node(351, 55, t[0]) + node(351, 91, t[1]) + node(351, 127, t[2]) +
+      '<text class="name" x="210" y="98" text-anchor="end">' + t[3] + '</text>' +
+      '<circle cx="351" cy="91" r="10" fill="var(--hot)">' + move('cy', [[0, 91], [1.5, 91], [2, 55], [3.3, 55], [3.8, 127], [6.6, 127], [7.2, 91]]) + '</circle>');
+  }
+
+  // 还没有画的文章，先画一条「一」
+  function one() {
+    return '<svg viewBox="0 0 585 164" preserveAspectRatio="xMidYMax slice" aria-hidden="true">' + ln('M214 82H370', 'currentColor', 12) +
+      '<circle r="10" fill="var(--hot)"><animateMotion dur="6s" repeatCount="indefinite" calcMode="spline" keyPoints="0;1;0" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1" path="M232 82H352"/></circle></svg>';
+  }
+
+  var art = { word: word, llm: llm, cs: cs, economic: economic, computer: computer, energy: energy, algo: algo, embodied: embodied, capital: capital, loop: loop, context: context, one: one };
 
   // 只让看得见的画动，滚出屏幕就停住；系统要求减少动态效果时，全部定格
   var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var watch = new IntersectionObserver(function (entries) {
     entries.forEach(function (e) { e.target[e.isIntersecting ? 'unpauseAnimations' : 'pauseAnimations'](); });
   }, { rootMargin: '100px' });
-  document.querySelectorAll('[data-art] > svg').forEach(function (svg) {
-    if (still) { svg.setCurrentTime(1.4); svg.pauseAnimations(); } else watch.observe(svg);
-  });
+
+  // 把 root 里点了名的画都画上。文章列表是后来才加载的，script.js 排好之后会再调用一次
+  window.drawArt = function (root) {
+    root.querySelectorAll('[data-art]').forEach(function (el) {
+      var a = art[el.dataset.art];
+      el.insertAdjacentHTML('afterbegin', typeof a === 'function' ? a() : a || '');
+      var svg = el.querySelector('svg');
+      if (!svg) return;
+      if (still) { svg.setCurrentTime(1.4); svg.pauseAnimations(); } else watch.observe(svg);
+    });
+  };
+  window.drawArt(document);
 })();

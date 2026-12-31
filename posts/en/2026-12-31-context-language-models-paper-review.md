@@ -5,6 +5,7 @@ readingTime: 12 min
 summary: Keep the context in a file and let the model edit it. When that saves compute, when it backfires, and five demos to try.
 tags: PaperReview, ContextManagement, HarnessEngineering
 demos: clm
+art: context
 ---
 
 # Context Language Models Paper Review: Letting the Model Edit Its Own Context

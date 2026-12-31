@@ -5,6 +5,7 @@ readingTime: 12 min
 summary: 把上下文做成一个文件，让模型自己改。这篇讲它怎么省算力、什么时候反而吃亏，带五个可以动手的演示。
 tags: PaperReview, ContextManagement, HarnessEngineering
 demos: clm
+art: context
 ---
 
 # Context Language Models 论文解读：让模型自己改上下文

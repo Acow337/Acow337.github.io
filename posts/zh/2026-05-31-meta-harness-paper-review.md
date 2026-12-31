@@ -4,6 +4,7 @@ date: 2026-05-31
 readingTime: 14 min
 summary: 它把“模型外层系统工程（harness）”从经验主义，变成了可自动迭代优化的对象。
 tags: PaperReview, HarnessEngineering, LLMSystems
+art: loop
 ---
 
 # Meta-Harness 论文解读：把 LLM 系统优化从“调 Prompt”推进到“调 Harness 代码”

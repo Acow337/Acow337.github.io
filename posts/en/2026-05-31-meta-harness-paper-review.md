@@ -4,6 +4,7 @@ date: 2026-05-31
 readingTime: 13 min
 summary: A practical review of Meta-Harness with formal objective equations and human-in-the-loop rollout guidance.
 tags: PaperReview, HarnessEngineering, LLMSystems
+art: loop
 ---
 
 # Meta-Harness Paper Review: Moving LLM Optimization from Prompt Tuning to Harness-Code Optimization

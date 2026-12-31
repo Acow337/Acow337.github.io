@@ -2,7 +2,7 @@
 
 首屏是几个知识库网站的入口，下面是 Blog。纯静态，没有构建步骤，直接部署到 GitHub Pages。
 
-设计只有一个主意：从一画起。首屏的「一」依次穿过四个知识库，在 Blog 绕成 Meta-Harness 的外循环，最后收成一个句号。页面本身只用黑白，颜色都来自知识库的画。
+设计只有一个主意：从一画起。首屏的「一」依次穿过四个知识库，到 Blog 托住最下面那幅画，最后收成一个句号。页面本身只用黑白，颜色都来自知识库的画。
 
 ## 本地预览
 
@@ -28,7 +28,7 @@ http://localhost:8080
 ├── post.html                # 文章页
 ├── en/                      # 英文页面，结构相同
 ├── style.css                # 全站样式，颜色变量分浅色、深色两套
-├── scenes.js                # 首页和知识库列表的画：字形、知识库场景、Blog 的外循环
+├── scenes.js                # 首页和知识库列表的画：字形、知识库场景、每篇文章的画
 ├── site.js                  # 所有页面共用：主题切换、文章页的语言链接
 ├── script.js                # 首页的 Blog 列表
 ├── blog.js                  # 全部文章列表与分页
@@ -74,7 +74,7 @@ perl -pi -e "s/\?v=\d+\"/?v=$(date +%Y%m%d%H%M)\"/" *.html en/*.html
 
 ## 文章来源：Markdown 文件
 
-首页的 Blog 会自动读取 `posts/manifest.<lang>.json` 中列出的 `.md` 文件，展示最新 3 篇。「更多」打开 `blog.html`，那里有全部文章。
+首页的 Blog 会自动读取 `posts/manifest.<lang>.json` 中列出的 `.md` 文件，展示最新 3 篇，每篇左边配一幅画。「更多」打开 `blog.html`，那里有全部文章。
 
 点击首页文章标题会进入 `post.html`，并在网页中渲染 Markdown 内容（不是直接打开原始 .md 文件）。
 
@@ -87,6 +87,7 @@ date: 2026-05-30
 readingTime: 5 min
 summary: 一句话摘要
 tags: HarnessEngineering, Evaluation
+art: loop
 ---
 
 # 正文标题
@@ -115,6 +116,17 @@ python3 scripts/generate_manifest.py
 
 脚本会扫描 `posts/<lang>/*.md`，按 front matter 的 `date` 倒序生成 `posts/manifest.<lang>.json`。
 
+### 首页上文章的画
+
+在 front matter 里写 `art: 名字`，首页就会在这篇文章左边画上 `scenes.js` 里的那幅。现在有 `loop`（外循环）和 `context`（会改自己的文件）。不写 `art`，就先画一条「一」。
+
+想画一幅新的，在 `scenes.js` 的「Blog」一节里照着写一个函数，登记到 `art`：
+
+1. 画布是 585 × 164。图形放在正中 164 × 164 以内，字放在两边
+2. 底线粗 12，贴着下边。这篇排到最后一位时，底线会正好压在主线上
+3. 颜色只用 `currentColor`、`var(--bg)` 和 `var(--hot)`，深色模式就不用另外处理
+4. 动画写成 SVG 自带的 `<animate>`，滚出屏幕会自动停。系统开启“减少动态效果”时停在第 1.4 秒，这一刻要看得懂
+
 ### 文章里的演示
 
 文章里可以放能动手的演示，例子见 `demos/clm.js`。
@@ -141,6 +153,7 @@ python3 scripts/generate_manifest.py
 - 导航只有三项，任何宽度都直接显示，没有折叠菜单
 - 960px 以下，「从一画起」独占一行，「一」画到屏幕右边
 - 960px 以下，首屏的「更多」移到面板下面；两个列表页的小字移到标题上方
+- 960px 以下，文章的画缩小，放在标题左边，只留图形不带字；文章页不显示目录
 - 600px 以下，知识库面板变成两列
 - 系统开启“减少动态效果”时，动画全部停住
 

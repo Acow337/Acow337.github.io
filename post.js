@@ -433,6 +433,7 @@
       return a;
     });
     toc.replaceChildren(list);
+    window.breakWords(toc, 'a');
 
     function mark() {
       var now = -1;

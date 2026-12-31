@@ -1,4 +1,4 @@
-/* 首页的 Blog：读取 posts/manifest.<lang>.json，展示最新几篇 */
+/* 首页的 Blog：读取 posts/manifest.<lang>.json，展示最新三篇，每篇配一幅 scenes.js 里的画 */
 (function () {
   var postListEl = document.getElementById('post-list');
   var shown = 3;
@@ -36,6 +36,14 @@
     return { meta: meta, content: mdText.slice(match[0].length) };
   }
 
+  // “论文名：一句话”这样的标题，一行放不下就从冒号后面断开。后半句太长、自己也要折行的，照常排
+  function titleHtml(title) {
+    return escapeHtml(title).replace(/^(.+?(?:：|:(?= )))( ?)(.+)$/, function (all, head, space, tail) {
+      var width = tail.replace(/[^\x00-\xff]/g, '00').length / 2;
+      return width > 26 ? all : '<span>' + head + '</span>' + space + '<span>' + tail + '</span>';
+    });
+  }
+
   function toSortableDate(dateText) {
     var time = Date.parse(dateText || '');
     return Number.isNaN(time) ? 0 : time;
@@ -55,13 +63,17 @@
       var meta = [post.date, post.readingTime].filter(Boolean).map(escapeHtml).join(' · ');
       return [
         '<article class="entry">',
-        '  <h3><a href="' + escapeHtml(post.href) + '">' + escapeHtml(post.title || (isEn ? 'Untitled post' : '未命名文章')) + '</a></h3>',
+        '  <div class="fig" data-art="' + escapeHtml(post.art || 'one') + '"></div>',
+        '  <div class="text">',
+        '  <h3><a href="' + escapeHtml(post.href) + '">' + titleHtml(post.title || (isEn ? 'Untitled post' : '未命名文章')) + '</a></h3>',
         post.summary ? '  <p class="lead">' + escapeHtml(post.summary) + '</p>' : '',
         '  <p class="meta">' + meta + '</p>',
+        '  </div>',
         '</article>'
       ].join('');
     }).join('');
     window.breakWords(postListEl, 'h3 a, .lead');
+    if (window.drawArt) window.drawArt(postListEl);   // 画没加载到，文章照样列出来
   }
 
   async function loadPostsFromMarkdown() {
@@ -84,6 +96,7 @@
           date: parsed.meta.date,
           readingTime: parsed.meta.readingTime,
           summary: parsed.meta.summary,
+          art: parsed.meta.art,
           href: postUrl((filePath.startsWith('/') ? filePath : '/' + filePath))
         };
       }));
