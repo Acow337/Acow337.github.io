@@ -34,6 +34,7 @@ http://localhost:8080
 ├── blog.js                  # 全部文章列表与分页
 ├── post.js                  # 文章页：Markdown、公式、代码、目录、阅读进度
 ├── rss.xml                  # RSS 订阅源（手动维护，新增文章时加一条）
+├── demos/                   # 文章里的演示，一篇一个 css 和一个 js
 ├── posts
 │   ├── manifest.<lang>.json # 文章清单，由脚本生成
 │   └── <lang>/*.md          # 文章文件（带 front matter）
@@ -113,6 +114,21 @@ python3 scripts/generate_manifest.py
 ```
 
 脚本会扫描 `posts/<lang>/*.md`，按 front matter 的 `date` 倒序生成 `posts/manifest.<lang>.json`。
+
+### 文章里的演示
+
+文章里可以放能动手的演示，例子见 `demos/clm.js`。
+
+1. 在 front matter 里加一行 `demos: 名字`，文章页就会加载 `/demos/名字.css` 和 `/demos/名字.js`
+2. 正文里留好位置，图注写在里面。脚本按 `data-demo` 找到它，把演示画在图注上面：
+
+```html
+<figure class="demo" data-demo="cache"><figcaption>图 3：……</figcaption></figure>
+```
+
+3. 中英文共用一份脚本，按页面语言换文案
+4. 系统开启“减少动态效果”时不自动播放，直接显示结果
+5. 演示和 `post.js` 共用一个 `?v=` 版本号，改了演示也要更新它
 
 ## 深色模式
 

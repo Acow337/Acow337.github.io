@@ -97,6 +97,7 @@ git remote set-url origin git@github.com:Acow337/Acow337.github.io.git
 - 左侧目录标出正在读的小节，顶部的线随阅读进度变长
 - 公式渲染（KaTeX，支持 `$...$` 与 `$$...$$`）
 - 代码块高亮 + 语言标签 + 一键复制
+- 文章里可以放能动手的演示，文件在 `demos/`，写法见 README「文章里的演示」
 
 
 - `blog.html` 展示完整文章列表并支持分页。

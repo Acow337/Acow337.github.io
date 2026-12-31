@@ -1,6 +1,7 @@
 /* 文章页：取 Markdown，渲染正文、公式、代码，生成目录 */
 (function () {
   var postPage = document.getElementById('post-page');
+  var version = document.currentScript.src.split('?')[1];   // 演示文件跟着本文件的 ?v= 一起更新
 
   function detectLang() {
     return window.location.pathname.startsWith('/en/') ? 'en' : 'zh';
@@ -455,6 +456,36 @@
     draw();
   }
 
+  /* 演示动画：front matter 里写 demos: 名字，正文排好之后就加载 /demos/名字.css 和 .js。
+     正文里用 <figure class="demo" data-demo="…"> 占位，画什么由那个脚本决定 */
+  function loadDemos(name) {
+    if (!/^[\w-]+$/.test(name || '')) return;
+    var path = '/demos/' + name;
+    var query = version ? '?' + version : '';
+
+    function fail() {
+      postPage.querySelectorAll('.demo').forEach(function (figure) {
+        var note = document.createElement('p');
+        note.className = 'note';
+        note.textContent = isEn ? 'The demo didn’t load. Refresh to try again.' : '演示没加载出来，刷新再试一次。';
+        figure.prepend(note);
+      });
+    }
+
+    // 演示要按排好的样式量尺寸，所以先等样式
+    var css = document.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = path + '.css' + query;
+    css.onerror = fail;
+    css.onload = function () {
+      var script = document.createElement('script');
+      script.src = path + '.js' + query;
+      script.onerror = fail;
+      document.body.appendChild(script);
+    };
+    document.head.appendChild(css);
+  }
+
   function showMissing() {
     document.title = (isEn ? 'Post not found' : '没有这篇文章') + ' · ruka';
     postPage.innerHTML = '<header class="post-header"><h1>' + (isEn ? 'This post isn’t here' : '没有这篇文章') + '</h1></header>' +
@@ -506,6 +537,7 @@
       renderMath();
       buildToc();
       window.breakWords(postPage, '.post-header h1, .post-summary, .post-content h2, .post-content h3');
+      loadDemos(parsed.meta.demos);
     } catch (e) {
       postPage.innerHTML = '<p class="note">' + (isEn ? 'The post didn’t load. Refresh to try again.' : '文章没加载出来，刷新再试一次。') + '</p>';
       console.error(e);

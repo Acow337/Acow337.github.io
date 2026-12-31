@@ -1,0 +1,146 @@
+/* 《Context Language Models》一文的五个演示。文章的 front matter 写了 demos: clm，post.js 才会加载这里。
+ * 沿用全站的黑白，只加一点红：墨色是要留、要算的，灰色是填充或现成的缓存，斜纹是总结过或沿用的旧状态，
+ * 红色只给模型动过的地方。深浅两套只差 --idle 一个值。 */
+.post-content > .demo { --idle: #8b9692; margin: 2.6em 0; padding-block: 18px; border-block: 2px solid var(--ink); font-size: 15px; font-weight: 500; line-height: 1.6; }
+:root[data-theme="dark"] .post-content > .demo { --idle: #5d6a6f; }
+.demo ul, .demo ol { margin: 0; padding: 0; list-style: none; }
+.demo li + li { margin-top: 0; }
+.demo figcaption { margin-top: 16px; color: var(--soft-ink); font-size: 14.5px; line-height: 1.75; }
+.demo-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 24px; margin-bottom: 16px; }
+.demo-title { font-size: 19px; font-weight: 600; line-height: 1.4; }
+.demo-opts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.demo-foot { display: flex; align-items: center; gap: 16px; margin-top: 16px; }
+.demo-note { display: flex; flex: 1; align-items: center; }
+.plot + .demo-note, .runs + .demo-note { margin-top: 12px; }
+
+.demo button { min-width: 44px; min-height: 44px; padding: 0 14px; border: 2px solid var(--ink); background: none; color: inherit; font: 600 15px/1.2 var(--sans); cursor: pointer; }
+.demo button[aria-pressed="true"], .demo button:hover:not(:disabled) { background: var(--ink); color: var(--bg); }
+.demo button:disabled { opacity: .35; cursor: not-allowed; }
+.demo-foot button { flex: none; min-width: 84px; }
+.demo-seg { display: flex; }
+.demo-seg button + button { margin-left: -2px; }
+
+/* 图例：色块和画面里用同一种填法 */
+.demo .demo-key { display: flex; flex-wrap: wrap; gap: 2px 18px; margin-bottom: 14px; color: var(--soft-ink); font-size: 14px; }
+.demo-key li { display: flex; align-items: center; gap: 7px; }
+.demo-key li::before { content: ""; flex: none; width: 16px; height: 10px; background: var(--ink); }
+.demo-key .is-idle::before { background: var(--idle); }
+.demo-key .is-mine::before { background: var(--hot); }
+.demo-key .is-brief::before { background: repeating-linear-gradient(135deg, var(--ink) 0 2px, var(--idle) 2px 5px); }
+.demo-key .is-stale::before { background: repeating-linear-gradient(135deg, var(--idle) 0 3px, transparent 3px 6px); }
+.demo-key .is-mean::before { width: 0; height: 14px; border-left: 2px dashed var(--hot); background: none; }
+
+/* ---------- 一、同一份输入，三种管法 ---------- */
+.lanes { position: relative; padding-top: 24px; border-right: 2px solid var(--ink); }
+.lanes > small { position: absolute; top: -4px; right: 8px; color: var(--soft-ink); font-size: 14px; }
+.lane + .lane { margin-top: 14px; }
+.lane p { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding-right: 8px; line-height: 32px; white-space: nowrap; }
+.lane span { color: var(--soft-ink); font-variant-numeric: tabular-nums; }
+.lane b { margin-left: 8px; color: var(--ink); font-size: 21px; font-weight: 600; line-height: 1; }
+.lane b:empty { display: none; }
+.lane svg { width: 100%; height: 22px; }
+.lane .rail { fill: var(--tint); }
+.lane .idle { fill: var(--idle); }
+.lane .mine { fill: var(--hot); }
+.lane .pin { fill: var(--ink); }
+
+/* ---------- 二、上下文就是一个文件 ---------- */
+.edit-note { font-size: 17px; line-height: 1.6; }
+.edit-at { color: var(--soft-ink); font-variant-numeric: tabular-nums; }
+.gauge { margin-top: 12px; }
+.gauge p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; color: var(--soft-ink); font-variant-numeric: tabular-nums; }
+.gauge b { color: var(--ink); font-weight: 600; }
+.gauge div { position: relative; height: 12px; margin-top: 4px; background: var(--tint); }
+.gauge i { position: absolute; inset: 0 auto 0 0; background: var(--idle); transition: width .55s cubic-bezier(.3, .7, .2, 1); }
+.gauge i + i { background: var(--ink); }
+.file { display: flex; flex-direction: column; margin-top: 14px; border: 2px solid var(--ink); }
+.file > p { padding: 6px 12px; border-bottom: 1px solid var(--hair); color: var(--soft-ink); font: 13px/1.7 var(--mono); overflow-wrap: anywhere; }
+.file li { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .45s cubic-bezier(.3, .7, .2, 1), opacity .3s; }
+.file li.on { grid-template-rows: 1fr; opacity: 1; }
+.file li > div { display: grid; grid-template-columns: 96px 1fr auto; gap: 0 10px; align-content: start; overflow: hidden; padding-inline: 8px 12px; border-left: 5px solid transparent; font-size: 15px; line-height: 1.55; transition: border-color .3s; }
+.file li.mine > div { border-left-color: var(--hot); }
+.file li span { padding-block: 5px; }
+.file .role { color: var(--soft-ink); font: 12.5px/1.86 var(--mono); }
+.file .size { color: var(--soft-ink); font-variant-numeric: tabular-nums; }
+.file .cut .text { text-decoration: line-through 2px var(--hot); }
+/* 大段原文画成一行行灰条，每 1K token 高 16px */
+.file .bulk { grid-column: 2 / -1; height: calc(var(--k) * 16px); margin-bottom: 8px; background: var(--idle); -webkit-mask: repeating-linear-gradient(#000 0 5px, transparent 5px 12px); mask: repeating-linear-gradient(#000 0 5px, transparent 5px 12px); transition: height .55s cubic-bezier(.3, .7, .2, 1), margin .55s, background-color .3s; }
+.file .cut .bulk { background: var(--hot); }
+.file .slim .bulk { height: 0; margin-bottom: 0; }
+/* 模型写的代码从文件框底下升起来 */
+.file pre { margin: auto 0 0; }
+.file pre code { padding: 14px 16px; font-size: 13px; line-height: 1.65; }
+.still, .still * { transition: none !important; animation: none !important; }
+
+/* ---------- 三、改在哪里，要重算多少 ---------- */
+.serve + .serve { margin-top: 16px; }
+.serve p { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 16px; }
+.serve p span { color: var(--soft-ink); font-variant-numeric: tabular-nums; }
+.serve b { margin-left: 4px; color: var(--ink); font-size: 21px; font-weight: 600; }
+.serve div { display: flex; height: 36px; margin-top: 4px; }
+.serve i { flex: none; overflow: hidden; border-right: 2px solid var(--bg); background: var(--ink); color: var(--bg); font: 600 14px/36px var(--sans); text-align: center; white-space: nowrap; }
+.serve i:last-child { border-right: 0; }
+.serve i.idle { background: var(--idle); color: var(--ink); }
+.serve i.mine { background: var(--hot); }
+.serve i.stale { background: repeating-linear-gradient(135deg, var(--idle) 0 4px, transparent 4px 8px); color: var(--ink); }
+.serve i.stale span { padding: 3px 8px; background: var(--bg); }
+.serve i.tight span { visibility: hidden; }
+/* 滑块照着首页收尾的句号画：一条线，一个圈。圈的中心正好对着上面被改的那一格 */
+.knife { display: block; width: calc(88.5% + 30px); height: 44px; margin: 6px 0 0 -15px; background: linear-gradient(var(--ink), var(--ink)) center / calc(100% - 30px) 4px no-repeat; cursor: grab; -webkit-appearance: none; appearance: none; }
+.knife:active { cursor: grabbing; }
+.knife:focus-visible { outline-offset: -5px; }   /* 收进来一点，别压到下面那行字 */
+.knife::-webkit-slider-runnable-track { height: 4px; }
+.knife::-moz-range-track { height: 4px; background: none; }
+.knife::-webkit-slider-thumb { width: 30px; height: 30px; margin-top: -13px; border: 7px solid var(--ink); border-radius: 50%; background: var(--bg); -webkit-appearance: none; appearance: none; }
+.knife::-moz-range-thumb { width: 30px; height: 30px; box-sizing: border-box; border: 7px solid var(--ink); border-radius: 50%; background: var(--bg); }
+.knife-at { color: var(--soft-ink); font-variant-numeric: tabular-nums; }
+
+/* ---------- 四、准确率和算力 ---------- */
+.plot { position: relative; }
+.plot svg { width: 100%; overflow: visible; }
+.plot text { fill: var(--soft-ink); font: 500 14px var(--sans); font-variant-numeric: tabular-nums; }
+.plot .grid { stroke: var(--hair); }
+.plot .front { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; transition: opacity .3s .4s; }
+.plot .dot { transition: transform .7s cubic-bezier(.3, .7, .2, 1), opacity .4s; }
+.plot .dot circle { fill: var(--idle); stroke: var(--bg); stroke-width: 2; }
+.plot .dot .hit { fill: transparent; stroke: none; }
+.plot .us circle:not(.hit) { fill: var(--hot); }
+.plot .us text { fill: var(--ink); font-size: 16px; font-weight: 600; }
+.plot .gone { opacity: 0; pointer-events: none; }
+.plot .dot:hover circle:not(.hit) { stroke: var(--ink); }
+.tip { position: absolute; z-index: 1; padding: 6px 10px; background: var(--ink); color: var(--bg); font-size: 14px; line-height: 1.5; white-space: nowrap; pointer-events: none; transform: translate(-50%, calc(-100% - 14px)); }
+.demo details { margin-top: 4px; }
+.demo summary { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; cursor: pointer; list-style: none; }
+.demo summary::-webkit-details-marker { display: none; }
+.demo summary::before { content: "+"; width: 1.1em; }
+.demo details[open] summary::before { content: "−"; }
+.demo td + td, .demo th + th { padding-left: 24px; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* ---------- 五、省算力的奖励，发给谁 ---------- */
+.runs { display: grid; grid-template-columns: auto 1fr 1fr auto; gap: 6px 16px; align-items: center; }
+.runs small { align-self: end; color: var(--soft-ink); font-size: 14px; line-height: 1.4; }
+.runs b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.runs b, .runs small:nth-child(4) { text-align: right; }
+.runs button { min-width: 84px; padding: 0 10px; }
+.runs div { position: relative; align-self: stretch; }
+.runs i { position: absolute; top: 50%; height: 14px; margin-top: -7px; transition: left .4s, width .4s, background-color .3s; }
+.runs .cost i { left: 0; background: var(--idle); }
+.runs .cost.in i { background: var(--ink); }
+.runs .cost::after { content: ""; position: absolute; inset: -3px auto -3px calc(var(--mean) * 1%); border-left: 2px dashed var(--hot); transition: left .4s, opacity .3s; }
+.runs.alone .cost::after { opacity: 0; }
+.runs .gain::before { content: ""; position: absolute; inset: -3px auto -3px 50%; border-left: 2px solid var(--ink); }
+.runs .gain i { background: var(--hot); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .file pre { animation: rise .4s cubic-bezier(.3, .7, .2, 1); }
+  @keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+}
+@media (max-width: 600px) {
+  .serve strong { flex-basis: 100%; }
+  .file li > div { grid-template-columns: 78px 1fr auto; gap: 0 8px; padding-inline: 5px 8px; font-size: 14.5px; }
+  .file .role { font-size: 11.5px; line-height: 1.95; }
+  .file .bulk { height: calc(var(--k) * 11px); }
+  .file pre code { padding: 12px; font-size: 12px; }
+  .runs { gap: 6px 10px; }
+  .runs button { min-width: 70px; padding: 0 4px; }
+}

@@ -5,7 +5,15 @@
     <link>https://acow337.github.io/</link>
     <description>记录 Harness Engineering 与 AI Agent 的学习与实践。</description>
     <language>zh-CN</language>
-    <lastBuildDate>Sun, 31 May 2026 00:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 31 Dec 2026 00:00:00 GMT</lastBuildDate>
+
+    <item>
+      <title>Context Language Models 论文解读：让模型自己改上下文</title>
+      <link>https://acow337.github.io/post.html?file=%2Fposts%2Fzh%2F2026-12-31-context-language-models-paper-review.md</link>
+      <guid>https://acow337.github.io/post.html?file=%2Fposts%2Fzh%2F2026-12-31-context-language-models-paper-review.md</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>把上下文做成一个文件，让模型自己改。这篇讲它怎么省算力、什么时候反而吃亏，带五个可以动手的演示。</description>
+    </item>
 
     <item>
       <title>Meta-Harness 论文解读：把 LLM 系统优化从调 Prompt 推进到调 Harness 代码</title>
